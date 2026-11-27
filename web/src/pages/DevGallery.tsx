@@ -1,9 +1,16 @@
 import * as A from '../assets/illustrations'
+import { MechanicCard } from '../components/cards'
 import { VehicleArt } from '../components/form'
 import { Icon3D, type Icon3DName } from '../components/icon3d'
 import { Badge, Button, Card, CardSkeletons, Chip, EmptyState, ErrorState, Icon, Note } from '../components/ui'
 
 const ICONS_3D: Icon3DName[] = ['truck', 'trailer', 'bus', 'car', 'tractor', 'pickup', 'auto', 'driver', 'phone', 'pin', 'bell', 'idcard', 'doc', 'check', 'wrench', 'package', 'gear', 'chart', 'handshake', 'star', 'gift', 'megaphone', 'lock']
+
+const SAMPLE_MECH = {
+  id: 'sample', name: 'Raju Kumar', business_name: 'Raju Motor Garage', photo_url: null, place: 'Rewa', landmark: 'Bypass, near petrol pump',
+  verified: true, rating_avg: 4.5, rating_count: 6, distance_km: 3, open: true,
+  m: { vehicles: ['truck', 'bus', 'pickup'], work_types: ['engine', 'tyre', 'electrical', 'welding'], on_road: true, timing: 'late', landmark: null },
+} as const satisfies Parameters<typeof MechanicCard>[0]['data']
 
 /** Dev only (/dev/gallery): every illustration, vehicle and primitive, for visual checks in both themes. */
 export default function DevGallery() {
@@ -29,6 +36,11 @@ export default function DevGallery() {
         {ICONS_3D.map((n) => <Card key={n} className="w-24 text-center"><Icon3D name={n} size="lg" className="mx-auto" /><p className="mt-1 text-xs text-text-2">{n}</p></Card>)}
       </div>
       <div className="mt-3 flex items-end gap-4">{(['xs', 'sm', 'md', 'lg'] as const).map((s) => <span key={s} className="text-center text-xs text-text-2"><Icon3D name="truck" size={s} /><br />{s}</span>)}</div>
+      <h2 className="mt-8 font-display text-xl font-bold">MechanicCard</h2>
+      <div className="mt-3 grid max-w-4xl gap-3 md:grid-cols-2">
+        <MechanicCard data={SAMPLE_MECH} actions={<Button variant="success" block icon={Icon.phone} className="mt-3">Call</Button>} />
+        <MechanicCard self data={{ ...SAMPLE_MECH, verified: false, rating_count: 0 }} />
+      </div>
       <h2 className="mt-8 font-display text-xl font-bold">Surfaces</h2>
       <div className="surface-hero mt-3 rounded-lg p-6"><p className="font-display text-2xl font-bold">surface-hero</p><p className="opacity-90">solid header colour, white text</p></div>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">

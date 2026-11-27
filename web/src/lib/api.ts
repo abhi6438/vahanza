@@ -1,6 +1,7 @@
 import { brand } from './brand'
 import { supabase } from './supabase'
-import { toParams, type DriverQuery, type JobQuery } from './search'
+import { toParams, type DriverQuery, type JobQuery, type MechanicQuery } from './search'
+import type { Timing, VehicleKey, WorkType } from './catalog'
 import type { ThemeConfig } from './brand-theme'
 
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api/v1'
@@ -61,7 +62,7 @@ export async function apiBlob(path: string): Promise<Blob> {
 export interface Profile {
   id: string
   tenant_id: string
-  role: 'driver' | 'owner' | 'admin' | 'super_admin' | null
+  role: 'driver' | 'owner' | 'mechanic' | 'admin' | 'super_admin' | null
   name: string | null
   business_name: string | null
   phone: string | null
@@ -108,7 +109,9 @@ export interface FleetGroup {
 }
 
 export interface PlaceIn { district: string; state: string; pincode?: string | null; lat?: number | null; lng?: number | null }
-export interface Me { exists: boolean; profile: Profile | null; driver?: DriverDetails | null; fleet?: FleetGroup[] | null; suggested_role?: 'driver' | 'owner' | null }
+/** Mechanic shop details (shop name = profile.business_name, place = profile district/state). */
+export interface MechanicDetails { vehicles: VehicleKey[]; work_types: WorkType[]; on_road: boolean; timing: Timing | null; landmark: string | null; is_open?: boolean }
+export interface Me { exists: boolean; profile: Profile | null; driver?: DriverDetails | null; fleet?: FleetGroup[] | null; mechanic?: MechanicDetails | null; suggested_role?: 'driver' | 'owner' | null }
 /** The first link this phone opened (job share, referral, QR poster, import invite). */
 export interface Source { via: 'direct' | 'share' | 'ref' | 'poster' | 'invite'; code?: string | null }
 export interface ProfileBody {
@@ -117,6 +120,7 @@ export interface ProfileBody {
   place: PlaceIn
   driver?: DriverDetails & { licence_number?: string | null }
   fleet?: FleetGroup[]
+  mechanic?: MechanicDetails
   finish?: boolean
 }
 export interface PlaceHit { value: string; en: string; hi: string | null; state: string; state_hi?: string | null; pincode?: string; lat?: number | null; lng?: number | null }
@@ -126,7 +130,7 @@ export const photoSrc = (url: string | null | undefined) =>
   !url ? null : url.startsWith('/') ? (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + url : url
 
 export const getMe = () => api<Me>('/me')
-export const startMe = (role: 'driver' | 'owner', lang: 'hi' | 'en', source?: Source | null) => api<Me>('/me', { method: 'POST', json: { role, lang, source: source || null } })
+export const startMe = (role: 'driver' | 'owner' | 'mechanic', lang: 'hi' | 'en', source?: Source | null) => api<Me>('/me', { method: 'POST', json: { role, lang, source: source || null } })
 export const saveProfile = (body: ProfileBody) => api<Me>('/me/profile', { method: 'PUT', json: body })
 export const uploadPhoto = (jpeg: Blob) =>
   api<{ photo_url: string }>('/me/photo', { method: 'POST', body: jpeg, headers: { 'Content-Type': jpeg.type || 'image/jpeg' } })
@@ -168,6 +172,25 @@ export const contactDriver = (id: string, via: 'call' | 'whatsapp') =>
   api<{ phone: string }>(`/drivers/${id}/contact`, { method: 'POST', json: { via } })
 export const setAvailability = (is_available: boolean) =>
   api<{ is_available: boolean }>('/me/availability', { method: 'PATCH', json: { is_available } })
+
+// ---- mechanics (मिस्त्री) ----
+export interface MechanicListItem extends MechanicDetails {
+  id: string; name: string | null; business_name: string | null; photo_url: string | null
+  district: string | null; state: string | null; verified: boolean
+  rating_avg: number | null; rating_count: number; distance_km: number | null; last_seen_at: string | null
+}
+/** A listed mechanic before login: first name + initial and shop name, no photo / number / id. */
+export interface PublicMechanic extends MechanicDetails {
+  name: string | null; business_name: string | null; district: string | null; state: string | null
+  verified: boolean; rating_avg: number | null; rating_count: number
+}
+export interface MyShop { is_open: boolean; views_week: number; calls_week: number; listed: boolean }
+export const listMechanics = (q: MechanicQuery, page: Paging = {}) => api<ListPage<MechanicListItem>>(`/mechanics?${toParams(q, page)}`)
+export const contactMechanic = (id: string, via: 'call' | 'whatsapp') =>
+  api<{ phone: string }>(`/mechanics/${id}/contact`, { method: 'POST', json: { via } })
+export const recordMechanicView = (id: string) => api<void>(`/mechanics/${id}/view`, { method: 'POST' })
+export const setShopOpen = (is_open: boolean) => api<{ is_open: boolean }>('/me/open', { method: 'PATCH', json: { is_open } })
+export const myShop = () => api<MyShop>('/me/shop')
 
 // ---- posts / jobs ----
 export interface PostGroup { fleet_group_id: string; vehicle_type: string; wheels: number | null; drivers_needed: number }
@@ -266,6 +289,8 @@ export const pub = {
   drivers: (q: DriverQuery, page: Paging = {}) => api<ListPage<PublicDriver>>(`/public/drivers?${toParams(q, page)}`, { auth: false }),
   driverStats: (district?: string | null) => api<{ drivers: number; drivers_here: number; ready_now: number; district: string | null }>(`/public/driver-stats${district ? `?district=${encodeURIComponent(district)}` : ''}`, { auth: false }),
   ref: (code: string) => api<{ name: string | null; photo_url: string | null; role: string | null }>(`/public/ref/${encodeURIComponent(code)}`, { auth: false }),
+  mechanics: (q: MechanicQuery, page: Paging = {}) => api<ListPage<PublicMechanic>>(`/public/mechanics?${toParams(q, page)}`, { auth: false }),
+  mechanicStats: (district?: string | null) => api<{ mechanics: number; mechanics_here: number; on_road: number; district: string | null }>(`/public/mechanic-stats${district ? `?district=${encodeURIComponent(district)}` : ''}`, { auth: false }),
 }
 export interface Growth { ref_code: string; joined: number; completed: number; boost_until: string | null; boost_days: number; views_week: number; views_total: number; looking_due?: boolean }
 export const myGrowth = () => api<Growth>('/me/growth')
@@ -286,10 +311,10 @@ export type VerifyReason = 'blurry' | 'mismatch' | 'wrong_doc' | 'expired' | 'ot
 export interface Verification {
   verified: boolean
   status: 'none' | 'draft' | 'pending' | 'approved' | 'rejected'
-  id?: number; kind?: 'driver_licence' | 'owner_business'; reason?: VerifyReason | null
+  id?: number; kind?: 'driver_licence' | 'owner_business' | 'mechanic_shop'; reason?: VerifyReason | null
   doc_url?: string | null; selfie_url?: string | null; submitted_at?: string | null; reviewed_at?: string | null
 }
-export interface VerifyItem { id: number; kind: 'driver_licence' | 'owner_business'; status: string; reason: VerifyReason | null; doc_url: string | null; selfie_url: string | null; submitted_at: string | null; profile_id: string; name: string | null; business_name: string | null; role: 'driver' | 'owner'; phone: string | null; photo_url: string | null; district: string | null; state: string | null }
+export interface VerifyItem { id: number; kind: 'driver_licence' | 'owner_business' | 'mechanic_shop'; status: string; reason: VerifyReason | null; doc_url: string | null; selfie_url: string | null; submitted_at: string | null; profile_id: string; name: string | null; business_name: string | null; role: 'driver' | 'owner' | 'mechanic'; phone: string | null; photo_url: string | null; district: string | null; state: string | null }
 export const verification = {
   mine: () => api<Verification>('/me/verification'),
   put: (part: 'doc' | 'selfie', jpeg: Blob) => api<Verification>(`/me/verification/${part}`, { method: 'PUT', body: jpeg, headers: { 'Content-Type': jpeg.type || 'image/jpeg' } }),
@@ -299,7 +324,7 @@ export const verification = {
 // ---- admin ----
 export interface AdminStats {
   days: number
-  users: Record<'drivers' | 'owners' | 'new_today' | 'new_period' | 'active_today' | 'active_week' | 'online_now' | 'verified' | 'blocked' | 'drivers_listed', number>
+  users: Record<'drivers' | 'owners' | 'new_today' | 'new_period' | 'active_today' | 'active_week' | 'online_now' | 'verified' | 'blocked' | 'drivers_listed' | 'mechanics' | 'mechanics_open', number>
   posts: Record<'live' | 'under_check' | 'filled' | 'drivers_wanted', number>
   interests: number
   contacts: { calls: number; whatsapp: number }
@@ -324,7 +349,7 @@ export interface Poster { id: number; code: string; place: string; district: str
 export interface QueuePost { id: string; check_flags: string[]; savings_monthly: number; base_cities: string[]; created_at: string; owner_id: string; owner_name: string | null; business_name: string | null; owner_phone: string | null; district: string | null; state: string | null; drivers_needed: number }
 export interface QueueProfile { id: string; name: string | null; business_name: string | null; phone: string | null; role: string; district: string | null; state: string | null; check_flags: string[]; created_at: string }
 export interface QueueReport { id: string; target_type: 'profile' | 'post'; target_id: string; reason: string; note: string | null; created_at: string; reporter_name: string | null; target_name: string | null; target_business: string | null; target_phone: string | null; target_profile_id: string | null; open_reports: number }
-export interface AdminUser { id: string; name: string | null; business_name: string | null; phone: string | null; role: 'driver' | 'owner'; district: string | null; state: string | null; verified: boolean; blocked: boolean; is_test: boolean; setup_done: boolean; created_at: string; last_seen_at: string | null; posts: number; interests: number; tick?: Tick | null; tick_black?: boolean; points?: number; premium_until?: string | null }
+export interface AdminUser { id: string; name: string | null; business_name: string | null; phone: string | null; role: 'driver' | 'owner' | 'mechanic'; district: string | null; state: string | null; verified: boolean; blocked: boolean; is_test: boolean; setup_done: boolean; created_at: string; last_seen_at: string | null; posts: number; interests: number; tick?: Tick | null; tick_black?: boolean; points?: number; premium_until?: string | null }
 
 export const admin = {
   stats: (days: number) => api<AdminStats>(`/admin/stats?days=${days}`),
@@ -396,7 +421,7 @@ export const blockPerson = (id: string) => api<{ blocked: boolean }>(`/blocks/${
 export const unblockPerson = (id: string) => api<void>(`/blocks/${id}`, { method: 'DELETE' })
 export interface BlockedPerson { id: string; name: string | null; business_name: string | null; role: string; photo_url: string | null; created_at: string }
 export const myBlocks = () => api<{ items: BlockedPerson[] }>('/me/blocks')
-export interface ToRate { id: string; name: string | null; business_name: string | null; role: 'driver' | 'owner'; photo_url: string | null; last_contact: string; worked?: boolean }
+export interface ToRate { id: string; name: string | null; business_name: string | null; role: 'driver' | 'owner' | 'mechanic'; photo_url: string | null; last_contact: string; worked?: boolean }
 export const toRate = () => api<{ items: ToRate[] }>('/me/to-rate')
 export const ratePerson = (ratee_id: string, stars: number, tags: string[]) => api<{ rated: boolean }>('/ratings', { method: 'POST', json: { ratee_id, stars, tags } })
 

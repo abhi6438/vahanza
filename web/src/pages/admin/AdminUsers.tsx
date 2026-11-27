@@ -39,7 +39,7 @@ export default function AdminUsers() {
     <AdminLayout>
       <div className="mb-3 max-w-md"><TextField value={q} onChange={setQ} label={t('admin.u.search')} placeholder={t('admin.u.search')} /></div>
       <div className="mb-4 flex flex-wrap gap-2">
-        {[null, 'driver', 'owner'].map((r) => (
+        {[null, 'driver', 'owner', 'mechanic'].map((r) => (
           <button key={r || 'all'} type="button" className={chip} aria-pressed={role === r} onClick={() => setRole(r)}>{r ? t(`role.${r}`) : t('admin.u.all')}</button>
         ))}
         <span className="mx-1 w-px bg-line" />
@@ -125,7 +125,7 @@ function UserRow({ u, onChange }: { u: AdminUser; onChange: (u: AdminUser) => vo
       </div>
       <p className="mt-2 text-sm text-text-2">
         {t('admin.u.joined', { when: ago(u.created_at, i18n.language) })} · {t('admin.u.seen', { when: ago(u.last_seen_at, i18n.language) })}
-        {u.role === 'owner' ? ` · ${t('admin.u.posts', { n: nf(u.posts) })}` : ` · ${t('admin.u.interests', { n: nf(u.interests) })}`}
+        {u.role === 'owner' ? ` · ${t('admin.u.posts', { n: nf(u.posts) })}` : u.role === 'driver' ? ` · ${t('admin.u.interests', { n: nf(u.interests) })}` : ''}
       </p>
       <div className="mt-3 flex gap-2">
         <button type="button" disabled={busy} onClick={() => void patch({ verified: !u.verified })}
@@ -141,7 +141,8 @@ function UserRow({ u, onChange }: { u: AdminUser; onChange: (u: AdminUser) => vo
           {t('pin.adminReset')}
         </button>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-surface-2 px-2.5 py-2 text-sm">
+      {/* mechanics get no points, ticks or Premium in this release */}
+      {u.role !== 'mechanic' && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-surface-2 px-2.5 py-2 text-sm">
         <span className="font-semibold">{t('admin.rw.points', { n: nf(u.points || 0) })}</span>
         <span className="flex-1" />
         <button type="button" disabled={busy} onClick={() => void reward({ black: !u.tick_black })}
@@ -150,7 +151,7 @@ function UserRow({ u, onChange }: { u: AdminUser; onChange: (u: AdminUser) => vo
           className="premium-fill inline-flex min-h-ctl-sm items-center gap-1 rounded-md px-2.5 font-semibold disabled:opacity-50 [&>svg]:size-icon-sm">{Icon.crown}{t('admin.rw.premium')}</button>
         <button type="button" disabled={busy} onClick={() => void reward({ points: 0 })}
           className="min-h-ctl-sm rounded-md border border-border bg-surface px-2.5 font-semibold disabled:opacity-50">{t('admin.rw.givePoints')}</button>
-      </div>
+      </div>}
       {prem && <PremiumDialog name={u.business_name || u.name || ''} until={premium ? u.premium_until! : null} busy={busy}
         onClose={() => setPrem(false)} onGive={(days, n) => { setPrem(false); void reward({ premium_days: days }, n) }}
         onEnd={(n) => { setPrem(false); void reward({ premium_off: true }, n) }} />}

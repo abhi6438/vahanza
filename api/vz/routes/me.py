@@ -7,8 +7,9 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator
 
 from ..auth import AuthUser, current_user
-from ..checks import clean_name, fleet_flags, name_error, profile_flags
+from ..checks import _DIGITS, clean_name, fleet_flags, name_error, profile_flags
 from .. import growth, notify, prospects, rewards
+from ..search import WORK_TYPES
 from ..deps import get_db, tenant_id
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -22,6 +23,9 @@ DRIVER_COLS = (
     "pay_prefs, work_type, area, languages, available_from, is_available, licence_expiry"
 )
 VEHICLES = Literal["truck", "trailer", "bus", "car", "jcb", "tractor", "auto", "pickup"]
+WORK_TYPE = Literal["engine", "electrical", "tyre", "welding", "ac", "denting", "brake", "service"]
+assert set(WORK_TYPE.__args__) == set(WORK_TYPES)
+MECHANIC_COLS = "vehicles, work_types, on_road, timing, landmark, is_open"
 WHEELED = {"truck", "trailer", "bus"}
 WHEELS = {6, 10, 12, 14, 16, 18, 22}
 
@@ -85,6 +89,21 @@ class DriverDetails(BaseModel):
         return v
 
 
+class MechanicDetails(BaseModel):
+    """Mechanic shop details. Shop name = profiles.business_name, place = profiles.district/state/location."""
+    vehicles: list[VEHICLES] = Field(default_factory=list, max_length=8)
+    work_types: list[WORK_TYPE] = Field(default_factory=list, max_length=8)
+    on_road: bool = False
+    timing: Optional[Literal["day", "late", "h24"]] = None
+    landmark: Optional[str] = Field(default=None, max_length=80)
+    is_open: bool = True              # read-only here: changed only by PATCH /me/open
+
+    @field_validator("vehicles", "work_types")
+    @classmethod
+    def _dedupe(cls, v):
+        return list(dict.fromkeys(v))
+
+
 class FleetGroup(BaseModel):
     id: Optional[str] = None
     vehicle_type: VEHICLES
@@ -111,6 +130,7 @@ class MeResponse(BaseModel):
     profile: Optional[Profile] = None
     driver: Optional[DriverDetails] = None
     fleet: Optional[list[FleetGroup]] = None
+    mechanic: Optional[MechanicDetails] = None
 
 
 class Source(BaseModel):
@@ -120,7 +140,7 @@ class Source(BaseModel):
 
 
 class StartBody(BaseModel):
-    role: Literal["driver", "owner"]
+    role: Literal["driver", "owner", "mechanic"]
     lang: Literal["hi", "en"] = "hi"
     name: Optional[str] = Field(default=None, max_length=80)
     source: Optional[Source] = None
@@ -144,6 +164,7 @@ class ProfileBody(BaseModel):
     place: Place
     driver: Optional[DriverIn] = None
     fleet: Optional[list[FleetGroup]] = Field(default=None, max_length=30)
+    mechanic: Optional[MechanicDetails] = None
     # true once name + place are given (the only required part). Everything else is filled
     # later, step by step, from the "complete your profile" card on home.
     finish: bool = False
@@ -154,8 +175,11 @@ def _to_profile(row: dict) -> Profile:
 
 
 def _load(db, user_id: str, profile_row: dict) -> MeResponse:
-    driver = fleet = None
-    if profile_row["role"] == "driver":
+    driver = fleet = mechanic = None
+    if profile_row["role"] == "mechanic":
+        m = db.execute(f"select {MECHANIC_COLS} from public.mechanic_details where profile_id = %s", (user_id,)).fetchone()
+        mechanic = MechanicDetails(**{k: v for k, v in m.items() if v is not None}) if m else MechanicDetails()
+    elif profile_row["role"] == "driver":
         d = db.execute(f"select {DRIVER_COLS} from public.driver_details where profile_id = %s", (user_id,)).fetchone()
         driver = DriverDetails(**d) if d else DriverDetails()
     elif profile_row["role"] == "owner":
@@ -165,7 +189,7 @@ def _load(db, user_id: str, profile_row: dict) -> MeResponse:
             (user_id,),
         ).fetchall() or []
         fleet = [FleetGroup(**{**r, "id": str(r["id"])}) for r in rows]
-    return MeResponse(exists=True, profile=_to_profile(profile_row), driver=driver, fleet=fleet)
+    return MeResponse(exists=True, profile=_to_profile(profile_row), driver=driver, fleet=fleet, mechanic=mechanic)
 
 
 def _my_row(db, user: AuthUser, tenant: str) -> dict:
@@ -220,11 +244,16 @@ def start(body: StartBody, user: AuthUser = Depends(current_user), db=Depends(ge
     ).fetchone()
     if not row:
         raise HTTPException(403, "This number is registered with another brand")
-    if row["role"] in ("driver", "owner") and row["role"] != body.role:
+    if row["role"] in ("driver", "owner", "mechanic") and row["role"] != body.role:
         raise HTTPException(409, f"Already registered as {row['role']}")
     if row["role"] == "driver":
         db.execute(
             "insert into public.driver_details (profile_id, tenant_id) values (%s, %s) on conflict do nothing",
+            (user.id, tenant),
+        )
+    elif row["role"] == "mechanic":
+        db.execute(
+            "insert into public.mechanic_details (profile_id, tenant_id) values (%s, %s) on conflict do nothing",
             (user.id, tenant),
         )
     # where they came from (first time only)
@@ -244,6 +273,18 @@ def _validate_driver(d: DriverIn) -> dict:
     raw = "".join(ch for ch in (d.licence_number or "") if ch.isalnum()).upper()
     data["licence_last4"] = raw[-4:] if len(raw) >= 4 else None
     return data
+
+
+def _validate_mechanic(m: MechanicDetails, finish: bool) -> dict:
+    """Shop details. `is_open` is never saved here (only the home switch changes it)."""
+    landmark = clean_name(m.landmark or "") or None
+    if landmark and len(_DIGITS.findall(landmark)) >= 5:
+        raise HTTPException(422, {"code": "landmark_has_number"})
+    if finish and not m.vehicles:
+        raise HTTPException(422, {"code": "need_vehicle"})
+    if finish and not m.work_types:
+        raise HTTPException(422, {"code": "need_work"})
+    return {"vehicles": m.vehicles, "work_types": m.work_types, "on_road": m.on_road, "timing": m.timing, "landmark": landmark}
 
 
 def _validate_fleet(fleet: list[FleetGroup]) -> list[FleetGroup]:
@@ -304,8 +345,8 @@ def save_profile(body: ProfileBody, user: AuthUser = Depends(current_user), db=D
         raise HTTPException(422, {"code": err})
     name = clean_name(body.name)
     business = clean_name(body.business_name or "") or None
-    if role != "owner":
-        business = None
+    if role not in ("owner", "mechanic"):
+        business = None          # firm name (owner) / shop name (mechanic) only
 
     driver = None
     if role == "driver" and body.driver is not None:
@@ -313,6 +354,9 @@ def save_profile(body: ProfileBody, user: AuthUser = Depends(current_user), db=D
     fleet = None
     if role == "owner" and body.fleet is not None:
         fleet = _validate_fleet(body.fleet)
+    mechanic = None
+    if role == "mechanic" and body.mechanic is not None:
+        mechanic = _validate_mechanic(body.mechanic, body.finish)
 
     flags = profile_flags(name, business, driver) + (fleet_flags([g.model_dump() for g in fleet]) if fleet else [])
     p = body.place
@@ -345,6 +389,16 @@ def save_profile(body: ProfileBody, user: AuthUser = Depends(current_user), db=D
         )
     if fleet is not None:
         _sync_fleet(db, user.id, tenant, fleet)
+    if mechanic is not None:
+        cols = list(mechanic.keys())
+        db.execute(
+            f"""
+            insert into public.mechanic_details (profile_id, tenant_id, {", ".join(cols)})
+            values (%s, %s, {", ".join(["%s"] * len(cols))})
+            on conflict (profile_id) do update set {", ".join(f"{c} = excluded.{c}" for c in cols)}
+            """,
+            (user.id, tenant, *[mechanic[c] for c in cols]),
+        )
     if first_finish:
         growth.reward_referrer(db, tenant, user.id)   # whoever invited them gets the "Top" boost
     out = _load(db, user.id, row)

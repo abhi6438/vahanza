@@ -25,7 +25,7 @@ if (isNative) document.documentElement.dataset.native = '1'
 // invite link from a bulk-import SMS / WhatsApp (…/?inv=driver): remember the role before any redirect
 try {
   const inv = new URLSearchParams(window.location.search).get('inv')
-  if (inv === 'driver' || inv === 'owner') sessionStorage.setItem('vz-inv', inv)
+  if (inv === 'driver' || inv === 'owner' || inv === 'mechanic') sessionStorage.setItem('vz-inv', inv)
 } catch { /* storage blocked: the person just picks the role */ }
 // job share / friend's invite / QR poster: remember the first link (sent with the first login)
 captureSource()

@@ -4,7 +4,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .routes import admin, drivers, events, geo, growth, history, hooks, imports, me, notifications, photo, pin, posts, public, rewards, share, theme, trust, verify, work
+from .routes import admin, drivers, events, mechanics, geo, growth, history, hooks, imports, me, notifications, photo, pin, posts, public, rewards, share, theme, trust, verify, work
 
 logging.basicConfig(level=logging.INFO)
 API_VERSION = "1.0.0"
@@ -36,6 +36,7 @@ v1.include_router(hooks.router)
 v1.include_router(geo.router)
 v1.include_router(photo.router)
 v1.include_router(drivers.router)
+v1.include_router(mechanics.router)
 v1.include_router(posts.router)
 v1.include_router(admin.router)
 v1.include_router(trust.router)

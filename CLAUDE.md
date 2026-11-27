@@ -40,7 +40,7 @@ detail and the go-live steps; this file is the short map.
    live only in Vercel env / local `.env`. `.env.apk` holds only public `VITE_*` values.
 7. **The browser never reads tables.** RLS is on and table grants are revoked for anon/authenticated; all data
    goes through the FastAPI API, which checks the Supabase JWT. New tables must do the same (see §6).
-8. **One phone number = one role** (driver or owner). Changing role goes through support.
+8. **One phone number = one role** (driver, owner or mechanic). Changing role goes through support.
 9. Keep stored personal data minimal: licence = last 4 characters only; verification photos are deleted right
    after the admin decision; MPIN stored only as a scrypt hash.
 
@@ -176,6 +176,7 @@ bash scripts/build-apk.sh                                # → apk/vahanza-<vers
 | Referrals, Digital Card, profile views, cron | `vz/growth.py`, `routes/growth.py` | `pages/Invite.tsx`, `components/growth.tsx` |
 | Admin: dashboard, queue, users, import, posters | `routes/admin.py`, `routes/imports.py` | `pages/admin/*` |
 | Admin: rewards settings | `routes/rewards.py` (`/admin/rewards/*`) | `pages/admin/AdminRewards.tsx` |
+| Mechanics (मिस्त्री): list, contact, shop switch | `routes/mechanics.py`, `vz/search.py` | `pages/Mechanics.tsx, MechanicHome.tsx, SetupMechanic.tsx`, `MechanicCard` in `cards.tsx` |
 | Theme Builder (live brand colours) | `routes/theme.py` | `pages/admin/AdminAppearance.tsx`, `lib/brand-theme.ts` |
 
 ## 9. Before you say "done"

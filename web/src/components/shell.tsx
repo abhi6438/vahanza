@@ -32,12 +32,19 @@ export function useNavItems(adminQueue?: number): NavItem[] {
       { to: '/admin/rewards', icon: Icon.crown, label: t('admin.tab.rewards') },
     ]
   }
+  if (role === 'mechanic') {
+    return [
+      { to: '/home', icon: Icon.home, label: t('tabs.home') },
+      { to: '/soon', icon: Icon.sparkle, label: t('tabs.soon') },
+      { to: '/profile', icon: Icon.user, label: t('tabs.profile') },
+    ]
+  }
   return [
     { to: '/home', icon: Icon.home, label: t('tabs.home') },
     role === 'driver'
       ? { to: '/interests', icon: Icon.heart, label: t('tabs.interests') }
       : { to: '/posts', icon: Icon.list, label: t('tabs.posts') },
-    { to: '/soon', icon: Icon.wrench, label: t('tabs.mechanic') },
+    { to: '/mechanics', icon: Icon.wrench, label: t('tabs.mechanic') },
     { to: '/profile', icon: Icon.user, label: t('tabs.profile') },
   ]
 }
@@ -171,7 +178,7 @@ function Sidebar({ adminQueue }: { adminQueue?: number }) {
             {unread > 0 && <CountDot n={unread} className="" />}
           </NavLink>
         )}
-        {!isAdmin && (
+        {!isAdmin && profile?.role !== 'mechanic' && (
           <NavLink to="/rewards" className={item}>
             <span className="text-[length:var(--icon-size-md)] [&>svg]:transition-transform group-hover:[&>svg]:scale-110">{Icon.crown}</span>
             <span className="flex-1">{t('rw.title')}</span>

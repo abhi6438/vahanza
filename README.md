@@ -39,7 +39,7 @@ A white-label app for vehicle owners and drivers. One codebase serves the web/PW
 ## 1. Supabase setup (one time)
 
 1. Create a project in region **Mumbai (ap-south-1)**.
-2. SQL Editor: run the files in `supabase/migrations/` in order (`0001_init.sql` → `0002_profile_setup.sql` → `0003_test_accounts.sql` → `0004_admin.sql` → `0005_trust.sql` → `0006_notifications.sql` → `0007_imports.sql` → `0008_growth.sql` → `0009_trust.sql` → `0010_mpin.sql` → `0011_search.sql` → `0012_theme.sql` → `0013_work_history.sql` → `0014_history_owner_dates.sql` → `0015_rewards.sql` → `0016_brand_name_vahanadda.sql`).
+2. SQL Editor: run the files in `supabase/migrations/` in order (`0001_init.sql` → `0002_profile_setup.sql` → `0003_test_accounts.sql` → `0004_admin.sql` → `0005_trust.sql` → `0006_notifications.sql` → `0007_imports.sql` → `0008_growth.sql` → `0009_trust.sql` → `0010_mpin.sql` → `0011_search.sql` → `0012_theme.sql` → `0013_work_history.sql` → `0014_history_owner_dates.sql` → `0015_rewards.sql` → `0016_brand_name_vahanadda.sql` → `0017_mechanics.sql`).
 3. Auth → Providers → **Phone**: enable it. You can pick any SMS provider here because the hook below replaces it.
 4. Auth → Hooks → **Send SMS hook** → HTTPS:
    `https://<your-domain>/api/v1/hooks/send-sms`. Generate the secret and copy it into `SEND_SMS_HOOK_SECRET` (format `v1,whsec_...`).
@@ -112,7 +112,7 @@ Settings: `PUBLIC_APP_URL` (the address in invites, e.g. `https://vahanza.in`) a
 
 ## Driver growth (Sprint 8)
 
-- **First page: "आप क्या ढूंढ रहे हैं?"** (`/start`): three big choices — I need work (driver → `/jobs`), I need a driver (owner → `/drivers`), mechanic (coming soon → `/mechanics`). Tabs on top switch between them; the choice is remembered for the next visit and pre-selects the role after OTP. The public driver list shows first name + initial, place, vehicles, licence, experience and badges — no photo, number or id.
+- **First page: landing** (`/start`, Nov 2026 redesign "Connect. Drive. Grow." / "जुड़ें। चलाएं। आगे बढ़ें।"): hero with picture, a search card with two tabs — Find a Driver (owner → `/drivers`) and Find a Vehicle Owner (driver → `/jobs`) — plus city and vehicle, so the list opens already filtered (`presetVehicle()` in `lib/search.ts`); then how it works (4 steps), trust points, the two audience cards with live counts, more services (mechanic live, parts / transport coming soon) and a join banner. Pictures in `web/src/assets/landing/`; texts `pub.land.*`. The choice is remembered for the next visit and pre-selects the role after OTP. The public driver list shows first name + initial, place, vehicles, licence, experience and badges — no photo, number or id.
 - **Jobs without login** (`/jobs`): after choosing a language, a new visitor sees live jobs in their city ("आज रीवा में 12 ड्राइवर चाहिए"). Number + OTP are asked only on "Call the owner", and the app then opens that job. Owner names and numbers are never shown there.
 - **WhatsApp share**: every live post has "WhatsApp पर भेजें" (owners in My posts, drivers on each job). The link `/j/<code>` shows a preview in WhatsApp (title + savings) and opens the job.
 - **Driver's Digital Card**: Profile / Home → "मेरा कार्ड". A 1080×1920 picture (WhatsApp Status size) with photo, vehicles, licence, experience and a QR to the driver's invite link. No phone number on it.
@@ -195,6 +195,19 @@ Drivers add where they drove before, and that owner confirms it. Confirmed histo
 - Later as new ledger kinds: partner coupons, cashback, cash rewards (given by Vahanza / partners, never paid by users).
 - Go-live: run `0015_rewards.sql` (also gives existing users the points for what they already did).
 
+## मिस्त्री / Mechanic module (third role)
+
+- A phone number can join as **mechanic** (one number = one role). Setup asks name + shop name, shop place +
+  landmark, vehicles they repair, work types, roadside help + timing, then shows a preview of their card.
+- Mechanic home: "आज दुकान खुली है" switch (off = hidden from every list), this-week views + calls, own card,
+  verify nudge (shop board + selfie, same admin queue). Mechanics get no ticks, points or Premium and cannot rate.
+- Owners and drivers: tab **मिस्त्री** → `/mechanics` (nearest open shops, search + filters: work type, roadside,
+  verified, place + distance). Call / WhatsApp go through `POST /mechanics/{id}/contact` (logged, same 60/day limit).
+- Public `/mechanics` shows the real list (first name + initial, shop name, no photo / id / number); Call asks to log in.
+- Admin: dashboard tile "मिस्त्री" (+ shops open), Users filter "मिस्त्री".
+- Code: `api/vz/routes/mechanics.py`, `pages/Mechanics.tsx`, `MechanicHome.tsx`, `SetupMechanic.tsx`, `MechanicCard` in `cards.tsx`.
+- **Go-live:** run `supabase/migrations/0017_mechanics.sql`. No new env values.
+
 ## Brand theme at runtime (Admin → Settings → Appearance)
 
 An admin can change the brand colours without editing code or making a new build: **Settings → रूप-रंग → थीम बिल्डर खोलें** (`/admin/appearance`).
@@ -270,7 +283,7 @@ All sizes come from CSS variables in `web/src/styles.css`, so fixing a size once
 
 - **Style**: flat UI — solid surfaces, thin borders, minimal shadows (`shadow-sm` hairline, `shadow-md` hover, `shadow-lg` dialogs only). No glass, blur, gradients or decorative backgrounds. Dialog backdrop = solid dim `.overlay`. One filled main action per screen.
 - **Fonts** (bundled, work offline in the APK): Mukta (Latin + Devanagari) for text and headings. Body 16 px on phones, headings 20–26 px, buttons 16 px semibold.
-- **Colours**: `brands/<id>.json` — light: primary `#1769D2`, call/secondary `#16834A`, accent `#F29D26`, text `#172B4D`, background `#F3F5F8`, card `#FFFFFF`, border `#E1E6ED`, error `#D93025`; dark: deep navy (`#0D1626` background, `#152033` cards). `lib/brand-theme.ts` derives every other shade; all text/background pairs pass WCAG AA in both modes. The admin Theme Builder still works (its "Blue" preset = these defaults).
+- **Colours**: `brands/<id>.json` — light: primary `#1D5FD8`, call/secondary `#16834A`, accent (orange) `#F97316`, text `#0B1B4D`, background `#F3F5F8`, card `#FFFFFF`, border `#E1E6ED`, error `#D93025`; dark: deep navy (`#0D1626` background, `#152033` cards). `lib/brand-theme.ts` derives every other shade; all text/background pairs pass WCAG AA in both modes. The admin Theme Builder still works (its "Blue" preset = these defaults).
 - **Icons**: [Lucide](https://lucide.dev) through `Icon.<name>` for small UI icons. **3D icons**: `<Icon3D name size>` (`components/icon3d.tsx`) — Microsoft Fluent Emoji 3D (MIT, `web/src/assets/3d/LICENSE.md`), 96 px WebP under 8 KB, lazy-loaded, always with a text label. Vehicles use them through `VehicleArt` (JCB keeps the flat drawing).
 - **Illustrations**: `web/src/assets/illustrations.tsx` (empty / error states) and `assets/vehicles.ts`. Colours are CSS variables, so they follow dark mode and a white-label brand. Dev only: `/dev/gallery` shows every picture, 3D icon, surface, state and primitive.
 - **Motion**: `press` (tap scale), `card-lift` (border on hover), `anim-rise / anim-sheet / anim-pop / anim-check`, `live-dot`. All off for "reduce motion".

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { DriverCard, FleetRow, RatingBadge } from '../components/cards'
+import { DriverCard, FleetRow, MechanicCard, RatingBadge, VerifiedBadge } from '../components/cards'
 import { PremiumBadge, RewardsStrip, TickBadge, TickDot, tickOf } from '../components/rewards'
 import { ProfileNudges } from '../components/nudges'
 import { Avatar } from '../components/photo'
@@ -19,16 +19,18 @@ import { DigitalCardLauncher } from '../components/growth'
 /** "Profile": who I am, how complete my profile is, how others see me, and account links. */
 export default function Profile() {
   const { t, i18n } = useTranslation()
-  const { profile, driver, fleet, logout } = useAuth()
+  const { profile, driver, fleet, mechanic, logout } = useAuth()
   const desktop = useIsDesktop()
   const [confirm, setConfirm] = useState(false)
   const [card, setCard] = useState(false)
   useEffect(() => { trackScreen('profile_tab') }, [])
   if (!profile) return null
   const isDriver = profile.role === 'driver'
+  // mechanics: no rewards, history, invite or completion nudges in this release
+  const isMech = profile.role === 'mechanic'
   const done = isDriver ? driverCompletion(profile, driver) : ownerCompletion(profile, fleet)
   const histSum = useMyHistory(isDriver)
-  const reqs = useHistoryRequests(!isDriver)
+  const reqs = useHistoryRequests(!isDriver && !isMech)
   const phone = (profile.phone || '').replace(/^91/, '')
   const place = profile.district && profile.state ? placeText({ district: profile.district, state: profile.state }, i18n.language) : ''
   const vehicles = fleet.reduce((s, g) => s + g.vehicle_count, 0)
@@ -40,13 +42,12 @@ export default function Profile() {
       <div className="flex flex-col items-center px-card pb-card pt-5 text-center lg:items-start lg:text-left">
         <span className="relative rounded-full ring-4 ring-surface">
           <Avatar url={profile.photo_url} name={profile.name} size={80} />
-          <TickDot tick={tick} size={24} className="absolute bottom-0.5 right-0.5" />
+          {!isMech && <TickDot tick={tick} size={24} className="absolute bottom-0.5 right-0.5" />}
         </span>
         <p className="mt-2 max-w-full truncate font-display text-xl font-bold">{profile.name}</p>
-        <p className="text-sm text-text-2">{isDriver ? t('role.driver') : profile.business_name || t('role.owner')}</p>
+        <p className="text-sm text-text-2">{isDriver ? t('role.driver') : isMech ? [profile.business_name, t('role.mechanic')].filter(Boolean).join(' · ') : profile.business_name || t('role.owner')}</p>
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-          <TickBadge tick={tick} />
-          <PremiumBadge on={premium} />
+          {isMech ? <VerifiedBadge verified={profile.verified} /> : <><TickBadge tick={tick} /><PremiumBadge on={premium} /></>}
           <RatingBadge />
         </div>
         <dl className="mt-4 w-full divide-y divide-border rounded-md bg-surface-2 text-sm ring-1 ring-inset ring-border">
@@ -66,12 +67,12 @@ export default function Profile() {
 
   const links = (
     <nav aria-label={t('profile.more')} className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
-      <Row to="/rewards" icon={Icon.crown} label={t('rw.title')} />
-      {!isDriver && <Row to="/setup?step=fleet" icon={Icon.truck} label={t('profile.vehicles', { n: vehicles })} />}
+      {!isMech && <Row to="/rewards" icon={Icon.crown} label={t('rw.title')} />}
+      {!isDriver && !isMech && <Row to="/setup?step=fleet" icon={Icon.truck} label={t('profile.vehicles', { n: vehicles })} />}
       {isDriver && <Row to="/history" icon={Icon.history} label={t('hist.title')} />}
-      {!isDriver && <Row to="/history-requests" icon={Icon.history} label={reqs ? `${t('hist.reqTitle')} (${reqs})` : t('hist.reqTitle')} />}
+      {!isDriver && !isMech && <Row to="/history-requests" icon={Icon.history} label={reqs ? `${t('hist.reqTitle')} (${reqs})` : t('hist.reqTitle')} />}
       {isDriver && <Row onClick={() => { setCard(true); track('card_open', { from: 'profile' }) }} icon={Icon.idcard} label={t('card.mine')} />}
-      <Row to="/invite" icon={Icon.gift} label={t('growth.invite')} />
+      {!isMech && <Row to="/invite" icon={Icon.gift} label={t('growth.invite')} />}
       <Row to="/blocked" icon={Icon.ban} label={t('trust.blockedList')} />
       <Row to="/settings" icon={Icon.settings} label={t('settings.title')} />
       <Row href={`tel:${brand.supportPhone}`} icon={Icon.help} label={t('profile.help')} />
@@ -80,7 +81,14 @@ export default function Profile() {
     </nav>
   )
 
-  const preview = isDriver && driver && driver.vehicles.length > 0 ? (
+  const preview = isMech ? (
+    <section>
+      <SectionTitle className="mb-3" title={t('mech.home.cardTitle')}
+        right={<Link to="/setup?edit" className="shrink-0 font-semibold text-primary hover:underline">{t('mech.home.edit')}</Link>} />
+      <div className="max-w-xl"><MechanicCard self full data={{ name: profile.name || '', business_name: profile.business_name, photo_url: profile.photo_url, place: place.replace(/ · \d+$/, ''), verified: profile.verified, open: mechanic?.is_open !== false,
+        m: mechanic ?? { vehicles: [], work_types: [], on_road: false, timing: null, landmark: null } }} /></div>
+    </section>
+  ) : isDriver && driver && driver.vehicles.length > 0 ? (
     <section>
       <SectionTitle className="mb-3" title={t('profile.ownersSee')} sub={t('profile.ownersSeeSub')}
         right={<Link to="/setup?edit" className="shrink-0 font-semibold text-primary hover:underline">{t('home.edit')}</Link>} />
@@ -100,8 +108,8 @@ export default function Profile() {
         <div className="grid grid-cols-[320px_minmax(0,1fr)] items-start gap-8">
           <div className="flex flex-col gap-4">{identity}{links}</div>
           <div className="flex min-w-0 flex-col gap-6">
-            <RewardsStrip points={profile.points || 0} tick={tick} premium={premium} />
-            <ProfileNudges role={isDriver ? 'driver' : 'owner'} done={done} />
+            {!isMech && <RewardsStrip points={profile.points || 0} tick={tick} premium={premium} />}
+            {!isMech && <ProfileNudges role={isDriver ? 'driver' : 'owner'} done={done} />}
             {isDriver && <HistoryNudge s={histSum} />}
             {preview}
           </div>
@@ -109,8 +117,8 @@ export default function Profile() {
       ) : (
         <div className="flex flex-col gap-4">
           {identity}
-          <RewardsStrip points={profile.points || 0} tick={tick} premium={premium} />
-          <ProfileNudges role={isDriver ? 'driver' : 'owner'} done={done} />
+          {!isMech && <RewardsStrip points={profile.points || 0} tick={tick} premium={premium} />}
+          {!isMech && <ProfileNudges role={isDriver ? 'driver' : 'owner'} done={done} />}
           {isDriver && <HistoryNudge s={histSum} />}
           {preview}
           {links}

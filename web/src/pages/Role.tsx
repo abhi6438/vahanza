@@ -54,13 +54,11 @@ export default function Role() {
             <span className="min-w-0 flex-1"><strong className="block font-display text-lg font-semibold">{t('role.driver')}</strong><span className="text-sm text-text-2">{t('role.driverSub')}</span></span>
             <span className="icon-tile size-9 rounded-full bg-primary-soft text-primary">{Icon.chevron}</span>
           </button>
-          <button className={card} disabled>
-            <span className="icon-tile size-16 rounded-lg bg-surface-2 opacity-70 grayscale-[.4]"><Icon3D name="wrench" size="lg" /></span>
-            <span>
-              <strong className="block font-display text-lg font-semibold">{t('role.mechanic')}</strong>
-              <span className="text-sm text-text-2">{t('role.mechanicSub')}</span>
-              <span className="mt-1 block w-fit rounded-full bg-accent-soft px-2 text-xs font-semibold text-accent-ink">{t('soon')}</span>
-            </span>
+          <button className={`${card} ${invited === 'mechanic' ? 'order-first' : ''}`} disabled={busy} data-invited={invited === 'mechanic'} onClick={() => pick('mechanic')}>
+            {forYou('mechanic')}
+            <span className="icon-tile size-16 rounded-lg bg-primary-soft"><Icon3D name="wrench" size="lg" eager /></span>
+            <span className="min-w-0 flex-1"><strong className="block font-display text-lg font-semibold">{t('role.mechanic')}</strong><span className="text-sm text-text-2">{t('role.mechanicSub')}</span></span>
+            <span className="icon-tile size-9 rounded-full bg-primary-soft text-primary">{Icon.chevron}</span>
           </button>
         </div>
         {error && <p className="mt-4 text-error">{error}</p>}

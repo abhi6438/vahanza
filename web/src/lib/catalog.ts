@@ -17,6 +17,25 @@ export const VEHICLES: Opt<VehicleKey>[] = [
   { key: 'car', label: ['कार', 'Car'] },
   { key: 'auto', label: ['ऑटो', 'Auto'] },
 ]
+// ---- mechanics (मिस्त्री) ----
+export type WorkType = 'engine' | 'electrical' | 'tyre' | 'welding' | 'ac' | 'denting' | 'brake' | 'service'
+export type Timing = 'day' | 'late' | 'h24'
+export const WORK_TYPES: Opt<WorkType>[] = [
+  { key: 'engine', label: ['इंजन', 'Engine'] },
+  { key: 'electrical', label: ['बिजली / वायरिंग', 'Electrical / wiring'] },
+  { key: 'tyre', label: ['टायर / पंचर', 'Tyre / puncture'] },
+  { key: 'welding', label: ['वेल्डिंग', 'Welding'] },
+  { key: 'ac', label: ['AC', 'AC'] },
+  { key: 'denting', label: ['डेंटिंग-पेंटिंग', 'Denting-painting'] },
+  { key: 'brake', label: ['ब्रेक / क्लच', 'Brake / clutch'] },
+  { key: 'service', label: ['सर्विस / तेल बदलना', 'Service / oil change'] },
+]
+export const TIMINGS: Opt<Timing>[] = [
+  { key: 'day', label: ['सुबह से शाम', 'Morning to evening'] },
+  { key: 'late', label: ['देर रात तक', 'Till late night'] },
+  { key: 'h24', label: ['24 घंटे', '24 hours'] },
+]
+
 export const WHEELED: VehicleKey[] = ['truck', 'trailer', 'bus']
 export const WHEELS = [6, 10, 12, 14, 16, 18, 22] as const
 

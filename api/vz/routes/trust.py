@@ -13,14 +13,15 @@ router = APIRouter(tags=["trust"])
 REPORTS_TO_FLAG = 2          # distinct people reporting the same profile/post -> admin check queue
 DRIVER_TAGS = {"time", "safe", "care", "sober", "manner"}     # owner rates a driver
 OWNER_TAGS = {"pay", "manner", "stay", "leave", "vehicle"}    # driver rates an owner
+MECHANIC_TAGS = {"work", "time", "fast", "honest", "manner"}  # owner / driver rates a mechanic
 
 # "In touch" = one revealed the other's number (call / WhatsApp), or a driver showed interest in the owner's post.
 IN_TOUCH_SQL = """
     exists (select 1 from public.events e
              where e.name = 'contact_reveal'
-               and ((e.user_id = %(a)s::uuid and (e.props->>'driver_id' = %(b)s::text
+               and ((e.user_id = %(a)s::uuid and (e.props->>'driver_id' = %(b)s::text or e.props->>'mechanic_id' = %(b)s::text
                         or e.props->>'post_id' in (select id::text from public.posts where owner_id = %(b)s::uuid)))
-                 or (e.user_id = %(b)s::uuid and (e.props->>'driver_id' = %(a)s::text
+                 or (e.user_id = %(b)s::uuid and (e.props->>'driver_id' = %(a)s::text or e.props->>'mechanic_id' = %(a)s::text
                         or e.props->>'post_id' in (select id::text from public.posts where owner_id = %(a)s::uuid)))))
     or exists (select 1 from public.interests i join public.posts p on p.id = i.post_id
                 where (i.driver_id = %(a)s::uuid and p.owner_id = %(b)s::uuid) or (i.driver_id = %(b)s::uuid and p.owner_id = %(a)s::uuid))
@@ -47,7 +48,7 @@ def _me(db, user: AuthUser, tenant: str) -> dict:
 
 
 def _person(db, pid: str, tenant: str) -> dict:
-    row = db.execute("select id, role, name from public.profiles where id = %s and tenant_id = %s and role in ('driver','owner')", (pid, tenant)).fetchone()
+    row = db.execute("select id, role, name from public.profiles where id = %s and tenant_id = %s and role in ('driver','owner','mechanic')", (pid, tenant)).fetchone()
     if not row:
         raise HTTPException(404, "Person not found")
     return row
@@ -146,12 +147,14 @@ class RatingIn(BaseModel):
 @router.post("/ratings", status_code=201)
 def rate(body: RatingIn, user: AuthUser = Depends(current_user), db=Depends(get_db), tenant: str = Depends(tenant_id)):
     me = _me(db, user, tenant)
+    if me["role"] == "mechanic":
+        raise HTTPException(403, {"code": "not_allowed"})      # mechanics do not rate in this release
     if body.ratee_id == user.id:
         raise HTTPException(422, {"code": "self"})
     other = _person(db, body.ratee_id, tenant)
     if other["role"] == me["role"]:
         raise HTTPException(422, {"code": "same_role"})
-    allowed = DRIVER_TAGS if other["role"] == "driver" else OWNER_TAGS
+    allowed = {"driver": DRIVER_TAGS, "owner": OWNER_TAGS, "mechanic": MECHANIC_TAGS}[other["role"]]
     if not set(body.tags) <= allowed:
         raise HTTPException(422, {"code": "bad_tag"})
     touch = db.execute(f"select ({IN_TOUCH_SQL}) as ok, ({WORKED_SQL}) as worked", {"a": user.id, "b": body.ratee_id}).fetchone()
@@ -176,6 +179,9 @@ def to_rate(user: AuthUser = Depends(current_user), db=Depends(get_db), tenant: 
         with touched as (
           select (e.props->>'driver_id')::uuid as other, e.ts from public.events e
            where e.user_id = %(me)s::uuid and e.name = 'contact_reveal' and e.props ? 'driver_id'
+          union all
+          select (e.props->>'mechanic_id')::uuid, e.ts from public.events e
+           where e.user_id = %(me)s::uuid and e.name = 'contact_reveal' and e.props ? 'mechanic_id'
           union all
           select p.owner_id, e.ts from public.events e join public.posts p on p.id::text = e.props->>'post_id'
            where e.user_id = %(me)s::uuid and e.name = 'contact_reveal'

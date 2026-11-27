@@ -130,7 +130,7 @@ export interface Preset { key: string; label: [string, string]; primary: string;
 /** Ready-made themes for the Theme Builder. Blue is the suggested default ("Reset" picks it); it matches the
  *  brand's own flat palette (brands/<id>.json), which is also offered as "Original". */
 export const PRESETS: Preset[] = [
-  { key: 'blue', label: ['नीला', 'Blue'], primary: '#1769D2', accent: '#F29D26', secondary: null },
+  { key: 'blue', label: ['नीला', 'Blue'], primary: '#1D5FD8', accent: '#F97316', secondary: null },
   { key: 'sky', label: ['आसमानी', 'Sky'], primary: '#0369A1', accent: '#F59E0B', secondary: null },
   { key: 'cyan', label: ['फ़िरोज़ी', 'Cyan'], primary: '#0E7490', accent: '#F97316', secondary: null },
   { key: 'emerald', label: ['पन्ना', 'Emerald'], primary: '#047857', accent: '#F59E0B', secondary: null },
@@ -151,7 +151,7 @@ export const PRESETS: Preset[] = [
 export const SUGGESTED = PRESETS[0]
 
 export const DEFAULT_THEME: ThemeConfig = {
-  primaryColor: '#1769D2', secondaryColor: '#1769D2', accentColor: '#F29D26',
+  primaryColor: '#1D5FD8', secondaryColor: '#1D5FD8', accentColor: '#F97316',
   mode: 'system', radius: 'medium', density: 'comfortable', preset: 'brand',
 }
 

@@ -4,6 +4,7 @@
  * remembered on this device per list (the search text is not remembered).
  */
 import { useEffect, useState } from 'react'
+import type { WorkType } from './catalog'
 
 export type Sort = 'near' | 'new' | 'pay' | 'rating'
 export type Radius = 0 | 25 | 50 | 100
@@ -36,13 +37,20 @@ export interface JobQuery extends Base {
   facilities: string[]
   new_days: number | null
 }
-export type AnyQuery = DriverQuery | JobQuery
-export type ListKind = 'drivers' | 'jobs'
+export interface MechanicQuery extends Base {
+  /** any of these work types */
+  work_types: WorkType[]
+  /** only mechanics who come to vehicles broken down on the road */
+  onroad: boolean
+}
+export type AnyQuery = DriverQuery | JobQuery | MechanicQuery
+export type ListKind = 'drivers' | 'jobs' | 'mechanics'
 
 const base: Base = { q: '', place: null, radius: null, sort: 'near', vehicle: null, wheels: null, verified: false }
 export const EMPTY_DRIVERS: DriverQuery = { ...base, licence: null, exp_min: null, savings_max: null, available: null, rating_min: null, langs: [] }
 export const EMPTY_JOBS: JobQuery = { ...base, savings_min: null, work: [], coverage: [], facilities: [], new_days: null }
-export const emptyFor = (kind: ListKind): AnyQuery => (kind === 'drivers' ? EMPTY_DRIVERS : EMPTY_JOBS)
+export const EMPTY_MECHANICS: MechanicQuery = { ...base, work_types: [], onroad: false }
+export const emptyFor = (kind: ListKind): AnyQuery => (kind === 'drivers' ? EMPTY_DRIVERS : kind === 'mechanics' ? EMPTY_MECHANICS : EMPTY_JOBS)
 
 export const RADII: Radius[] = [25, 50, 100, 0]
 export const DEFAULT_RADIUS: Radius = 50
@@ -66,7 +74,9 @@ export function toParams(q: AnyQuery, extra: { offset?: number; limit?: number }
   set('vehicle', q.vehicle)
   set('wheels', q.wheels)
   set('verified', q.verified)
-  if ('licence' in q) {
+  if ('work_types' in q) {
+    set('work_types', q.work_types); set('onroad', q.onroad)
+  } else if ('licence' in q) {
     set('licence', q.licence); set('exp_min', q.exp_min); set('savings_max', q.savings_max)
     set('available', q.available); set('rating_min', q.rating_min); set('langs', q.langs); set('tick', q.tick)
   } else {
@@ -85,7 +95,9 @@ export function sheetCount(q: AnyQuery): number {
   if (q.sort !== 'near') n++
   if (q.wheels) n++
   if (q.verified) n++
-  if ('licence' in q) {
+  if ('work_types' in q) {
+    n += (q.work_types.length ? 1 : 0) + (q.onroad ? 1 : 0)
+  } else if ('licence' in q) {
     n += [q.licence, q.exp_min, q.savings_max, q.available, q.rating_min].filter((v) => v !== null).length + (q.langs.length ? 1 : 0) + (q.tick ? 1 : 0)
   } else {
     n += [q.savings_min, q.new_days].filter((v) => v !== null).length + [q.work, q.coverage, q.facilities].filter((v) => v.length).length
@@ -117,4 +129,12 @@ export function useListQuery<T extends AnyQuery>(scope: string, empty: T, init?:
   const [q, setQ] = useState<T>(() => (init ? init(load(scope, empty)) : load(scope, empty)))
   useEffect(() => { save(scope, q) }, [scope, q])
   return [q, setQ] as const
+}
+
+/** Start a remembered list with one vehicle picked (the /start search card opens the list with it). */
+export function presetVehicle(scope: string, vehicle: string | null) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY(scope)) || 'null')
+    localStorage.setItem(KEY(scope), JSON.stringify({ ...(raw && typeof raw === 'object' ? raw : {}), vehicle, q: '' }))
+  } catch { /* storage blocked */ }
 }

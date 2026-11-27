@@ -35,7 +35,7 @@ export default function AdminDashboard() {
         </div>
       </div>
       {error && <p className="rounded-md bg-surface p-4 text-error">{t('error.server')}</p>}
-      {!s && !error && <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <div key={i} className="skeleton h-28 rounded-lg" />)}</div>}
+      {!s && !error && <div className="grid grid-cols-2 gap-3 md:grid-cols-3">{Array.from({ length: 9 }, (_, i) => <div key={i} className={`skeleton h-28 rounded-lg ${i === 8 ? 'col-span-2 md:col-span-1' : ''}`} />)}</div>}
       {s && (
         <div className="flex flex-col gap-4">
           {s.queue > 0 && (
@@ -43,15 +43,17 @@ export default function AdminDashboard() {
               <span className="icon-tile size-9 bg-action text-on-action">{Icon.shield}</span><span className="flex-1">{t('admin.queueBanner', { n: s.queue })}</span>{Icon.arrow}
             </Link>
           )}
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {/* 9 tiles: 3 × 3 on tablet / desktop; on phones the last one takes the full row (no lonely tile) */}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
             <Tile icon={<Icon3D name="driver" size="xs" eager />} big label={t('admin.k.drivers')} value={s.users.drivers} sub={t('admin.k.listed', { n: nf(s.users.drivers_listed) })} />
             <Tile icon={<Icon3D name="truck" size="xs" eager />} big label={t('admin.k.owners')} value={s.users.owners} sub={t('admin.k.verified', { n: nf(s.users.verified) })} />
+            <Tile icon={<Icon3D name="wrench" size="xs" eager />} big label={t('admin.k.mechanics')} value={s.users.mechanics ?? 0} sub={t('admin.k.shopsOpen', { n: nf(s.users.mechanics_open ?? 0) })} />
             <Tile icon={<Icon3D name="chart" size="xs" eager />} big label={t('admin.k.activeToday')} value={s.users.active_today} sub={t('admin.k.onlineNow', { n: nf(s.users.online_now) })} />
             <Tile icon={Icon.sparkle} label={t('admin.k.newPeriod', { n: s.days })} value={s.users.new_period} sub={t('admin.k.today', { n: nf(s.users.new_today) })} />
             <Tile icon={Icon.list} label={t('admin.k.livePosts')} value={s.posts.live} sub={t('admin.k.driversWanted', { n: nf(s.posts.drivers_wanted) })} />
             <Tile icon={Icon.heart} label={t('admin.k.interests', { n: s.days })} value={s.interests} />
             <Tile icon={<Icon3D name="phone" size="xs" eager />} big label={t('admin.k.contacts', { n: s.days })} value={s.contacts.calls + s.contacts.whatsapp} sub={t('admin.k.callWa', { c: nf(s.contacts.calls), w: nf(s.contacts.whatsapp) })} />
-            <Tile icon={Icon.clock} label={t('admin.k.time')} value={s.time.avg_minutes} unit={t('admin.min')} sub={t('admin.k.sessions', { n: nf(s.time.sessions) })} />
+            <Tile icon={Icon.clock} label={t('admin.k.time')} value={s.time.avg_minutes} unit={t('admin.min')} sub={t('admin.k.sessions', { n: nf(s.time.sessions) })} className="col-span-2 md:col-span-1" />
           </div>
 
           <Card title={t('admin.c.signups')}>
@@ -115,9 +117,9 @@ export default function AdminDashboard() {
 }
 
 /** One number. `big` = a 3D icon (the four headline numbers); the rest use a small Lucide icon. */
-function Tile({ label, value, sub, unit, icon, big }: { label: string; value: number; sub?: string; unit?: string; icon?: React.ReactNode; big?: boolean }) {
+function Tile({ label, value, sub, unit, icon, big, className = '' }: { label: string; value: number; sub?: string; unit?: string; icon?: React.ReactNode; big?: boolean; className?: string }) {
   return (
-    <div className="card-lift rounded-lg border border-border bg-surface p-card shadow-sm">
+    <div className={`card-lift rounded-lg border border-border bg-surface p-card shadow-sm ${className}`}>
       <p className="flex items-center gap-2 text-sm font-medium text-text-2">{icon && <span className={`icon-tile size-8 ${big ? 'bg-surface-2' : 'bg-primary-soft text-primary [&>svg]:size-icon-sm'}`}>{icon}</span>}<span className="min-w-0 truncate">{label}</span></p>
       <p className="mt-2.5 font-display text-3xl font-bold leading-none">
         {nf(value)}

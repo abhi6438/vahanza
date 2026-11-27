@@ -65,7 +65,7 @@ export function usePhotoUpload() {
 }
 
 /** Round photo button on the first setup step. Optional. */
-export function PhotoPicker({ owner }: { owner?: boolean }) {
+export function PhotoPicker({ owner, why }: { owner?: boolean; /** helper line under the photo (default: driver / owner text) */ why?: string }) {
   const { t } = useTranslation()
   const { profile } = useAuth()
   const { busy, error, upload } = usePhotoUpload()
@@ -85,7 +85,7 @@ export function PhotoPicker({ owner }: { owner?: boolean }) {
         <input type="file" accept="image/*" className="sr-only" aria-label={t('photo.add')} onChange={(e) => void upload(e.target.files?.[0], 'setup')} />
       </label>
       <p className="mt-2 max-w-xs text-center text-sm text-text-2">
-        {error ? <span className="text-error">{t(error)}</span> : src ? t('photo.tapToChange') : owner ? t('photo.whyOwner') : t('photo.whyDriver')}
+        {error ? <span className="text-error">{t(error)}</span> : src ? t('photo.tapToChange') : why ?? (owner ? t('photo.whyOwner') : t('photo.whyDriver'))}
       </p>
     </div>
   )

@@ -146,7 +146,7 @@ def weekly_views(db) -> int:
         from (select driver_id, count(distinct viewer_id) as n from public.profile_views
               where day > current_date - 7 group by driver_id) v
         join public.profiles p on p.id = v.driver_id
-        where not p.blocked and coalesce((p.notify_prefs->>'interest_seen')::boolean, true)
+        where not p.blocked and p.role = 'driver' and coalesce((p.notify_prefs->>'interest_seen')::boolean, true)
           and not exists (select 1 from public.notifications n where n.user_id = p.id and n.kind = 'profile_views'
                           and n.created_at > now() - interval '6 days')
         returning user_id, kind, data

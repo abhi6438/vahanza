@@ -121,7 +121,7 @@ export function CardMenu({ target, personId, name, onBlocked }: {
   )
 }
 
-export const TAGS: Record<'driver' | 'owner', { key: string; label: Pair }[]> = {
+export const TAGS: Record<'driver' | 'owner' | 'mechanic', { key: string; label: Pair }[]> = {
   // tags an owner gives a driver
   driver: [
     { key: 'time', label: ['समय पर आता है', 'On time'] },
@@ -137,6 +137,14 @@ export const TAGS: Record<'driver' | 'owner', { key: string; label: Pair }[]> = 
     { key: 'stay', label: ['रहना-खाना ठीक', 'Good stay and food'] },
     { key: 'leave', label: ['छुट्टी देते हैं', 'Gives leave'] },
     { key: 'vehicle', label: ['गाड़ी ठीक हालत में', 'Vehicle in good shape'] },
+  ],
+  // tags an owner / driver gives a mechanic
+  mechanic: [
+    { key: 'work', label: ['काम अच्छा', 'Good work'] },
+    { key: 'time', label: ['समय पर', 'On time'] },
+    { key: 'fast', label: ['जल्दी पहुँचे', 'Came quickly'] },
+    { key: 'honest', label: ['ईमानदार', 'Honest'] },
+    { key: 'manner', label: ['अच्छा व्यवहार', 'Good behaviour'] },
   ],
 }
 export const STAR_WORDS: Pair[] = [['', ''], ['बहुत खराब', 'Very bad'], ['खराब', 'Bad'], ['ठीक', 'Okay'], ['अच्छा', 'Good'], ['बहुत अच्छा', 'Very good']]

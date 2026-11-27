@@ -9,7 +9,7 @@ import { track, trackScreen } from '../lib/track'
 /** Texts: soonItem.<k>.name / soonItem.<k>.desc in hi.json + en.json. First one is shown big. */
 /** 3D icon for the items that have one; the rest keep a small Lucide icon. */
 const ICON3D: Record<string, Icon3DName> = { mech: 'wrench', parts: 'gear', transport: 'package', load: 'truck', bus: 'bus', sell: 'car' }
-const ITEMS = ['mech', 'parts', 'transport', 'load', 'ret', 'rent', 'bus', 'sell', 'ins', 'lic', 'route', 'tag']
+const ITEMS = ['parts', 'transport', 'load', 'ret', 'rent', 'bus', 'sell', 'ins', 'lic', 'route', 'tag']
 
 /** Coming-soon features. "Notify me" taps are counted, so the most wanted feature is built first. */
 export default function Soon() {
@@ -32,10 +32,10 @@ export default function Soon() {
     </Button>
   )
   return (
-    <AppShell title={t('tabs.mechanic')} sub={t('soonPage.sub')} width="default">
+    <AppShell title={t('soonPage.title')} sub={t('soonPage.sub')} width="default">
       <p className="mb-4 text-text-2 lg:hidden">{t('soonPage.sub')}</p>
       <section className="anim-rise mb-5 flex flex-col gap-4 overflow-hidden rounded-xl border border-border bg-surface p-5 shadow-sm md:flex-row md:items-center">
-        <span className="icon-tile size-20 self-center rounded-xl bg-surface-2"><Icon3D name="wrench" size="lg" eager /></span>
+        <span className="icon-tile size-20 self-center rounded-xl bg-surface-2"><Icon3D name={ICON3D[first] || 'gear'} size="lg" eager /></span>
         <div className="min-w-0 flex-1">
           <Badge tone="action">{t('soon')}</Badge>
           <p className="mt-2 font-display text-xl font-semibold">{t(`soonItem.${first}.name`)}</p>

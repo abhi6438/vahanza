@@ -69,4 +69,4 @@ def test_manifest_follows_published_theme(client, db):
 def test_manifest_default_brand_colours(client, db):
     db.respond("select name, theme_published", {"name": "VahanAdda", "theme_published": None})
     m = client.get("/api/v1/manifest.webmanifest").json()
-    assert m["theme_color"] == "#1769D2"          # brands/vahanza.json header
+    assert m["theme_color"] == "#1D5FD8"          # brands/vahanza.json header

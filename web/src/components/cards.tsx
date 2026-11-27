@@ -6,8 +6,8 @@
  */
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AREA, COVERAGE, districtName, FACILITIES, label, LANGS, PAY, PAY_UNIT, placeName, rupees, VEHICLES, WHEELED, WORK } from '../lib/catalog'
-import type { DriverDetails, FleetGroup, Post } from '../lib/api'
+import { AREA, COVERAGE, districtName, FACILITIES, label, LANGS, PAY, PAY_UNIT, placeName, rupees, TIMINGS, VEHICLES, WHEELED, WORK, WORK_TYPES } from '../lib/catalog'
+import type { DriverDetails, FleetGroup, MechanicDetails, Post } from '../lib/api'
 import { VehicleArt } from './form'
 import { Avatar } from './photo'
 import { Badge, Dialog, Icon } from './ui'
@@ -425,6 +425,133 @@ export function JobCard({ data, status, actions, self, menu, full, onOpen }: { d
           <JobCard data={data} full status={status} />
         </Dialog>
       )}
+    </article>
+  )
+}
+
+// ---------------------------------------------------------------- mechanic (मिस्त्री)
+export interface MechanicCardData {
+  id?: string
+  name: string
+  /** shop name: the card title when there is one */
+  business_name?: string | null
+  photo_url?: string | null
+  place: string
+  landmark?: string | null
+  verified: boolean
+  rating_avg?: number | null
+  rating_count?: number | null
+  distance_km?: number | null
+  /** listed shops are open; shown as a green dot */
+  open?: boolean
+  m: MechanicDetails
+}
+
+/** Mechanic card (what owners / drivers see). No tick, Premium or money: name / shop, place, work, vehicles. */
+export function MechanicCard({ data, self, actions, menu, full, onOpen }: { data: MechanicCardData; self?: boolean; actions?: ReactNode; menu?: ReactNode; full?: boolean; onOpen?: () => void }) {
+  const { t, i18n } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const lang = i18n.language
+  const m = data.m
+  const title = data.business_name || data.name || t('mech.card.fallbackName')
+  const person = data.business_name && data.name ? data.name : null
+  const landmark = data.landmark ?? m.landmark
+  const timing = m.timing ? label(TIMINGS, m.timing, lang) : null
+  const works = m.work_types.map((k) => label(WORK_TYPES, k, lang))
+  const vehicles = m.vehicles.map((v) => label(VEHICLES, v, lang)).join(', ')
+  const placeKm = data.place ? <>{data.place}{data.distance_km != null ? ` · ${t('card.km', { n: data.distance_km })}` : ''}</> : null
+  const openDot = data.open ? <span className="inline-flex items-center gap-1 font-semibold text-success"><span className="live-dot" />{t('mech.card.open')}</span> : null
+  const vehicleIcons = (n: number, cls: string, art: string) => (
+    <span className="flex shrink-0 -space-x-2">{m.vehicles.slice(0, n).map((v) => <span key={v} className={`grid place-items-center rounded-md bg-surface shadow-xs ring-1 ring-border ${cls}`}><VehicleArt kind={v} className={art} /></span>)}</span>
+  )
+
+  if (!(full || self)) {
+    const openFull = () => { setOpen(true); onOpen?.() }
+    return (
+      <article className={cardBox(false)}>
+        <div className="flex items-center gap-2.5">
+          <span className="shrink-0"><Avatar url={data.photo_url} name={title} size={42} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate font-display text-lg font-bold leading-snug">{title}</span>
+              {data.verified && <span className="shrink-0 text-success [&>svg]:size-icon-sm" title={t('badge.verified')} aria-label={t('badge.verified')}>{Icon.verified}</span>}
+            </p>
+            <FactLine items={[
+              openDot,
+              data.rating_count && data.rating_avg != null ? <span className="font-semibold text-text"><span className="text-action">★</span> {data.rating_avg.toFixed(1)}</span> : null,
+              placeKm,
+              m.on_road ? <span className="font-semibold text-primary">{t('mech.card.onRoadShort')}</span> : null,
+              person,
+            ]} />
+          </div>
+          {menu}
+        </div>
+        <div className="mt-2.5 space-y-2 rounded-md bg-surface-2 px-2.5 py-2 ring-1 ring-inset ring-border">
+          {works.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {works.slice(0, 3).map((w) => <Tag key={w} strong>{w}</Tag>)}
+              {works.length > 3 && <Tag>{t('mech.card.more', { n: works.length - 3 })}</Tag>}
+            </div>
+          )}
+          {m.vehicles.length > 0 && (
+            <div className="flex min-w-0 items-center gap-2">
+              {vehicleIcons(2, 'h-7 w-10', 'h-4 w-7')}
+              <span className="min-w-0 truncate text-sm font-semibold">{vehicles}</span>
+            </div>
+          )}
+        </div>
+        <InfoLine onDetails={openFull} items={[
+          timing ? <span className="inline-flex items-center gap-1 [&>svg]:size-3.5">{Icon.clock}{timing}</span> : null,
+          landmark ? <span className="inline-flex items-center gap-1 [&>svg]:size-3.5">{Icon.pin}{landmark}</span> : null,
+        ]} />
+        {actions && <div className="mt-auto">{actions}</div>}
+        <Dialog open={open} onClose={() => setOpen(false)} title={t('card.details')} size="lg" footer={actions}>
+          <MechanicCard data={data} full />
+        </Dialog>
+      </article>
+    )
+  }
+
+  return (
+    <article className={full && !self ? 'flex flex-col' : cardBox(!!self)}>
+      <div className="flex items-start gap-3">
+        <span className="shrink-0"><Avatar url={data.photo_url} name={title} size={48} /></span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-lg font-bold leading-snug">{title}</p>
+          {person && <p className="truncate text-sm text-text-2">{person}</p>}
+          <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
+            {placeKm && <Fact icon={Icon.pin}>{placeKm}</Fact>}
+            {openDot}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <VerifiedBadge verified={data.verified} />
+            <RatingBadge avg={data.rating_avg} count={data.rating_count} />
+          </div>
+        </div>
+        {menu}
+      </div>
+      <dl className="mt-3 space-y-2 text-sm">
+        {landmark && <div className="flex items-start gap-2"><dt className="sr-only">{t('mech.setup.landmark')}</dt><span className="mt-0.5 text-text-3 [&>svg]:size-icon-sm">{Icon.pin}</span><dd>{landmark}</dd></div>}
+        {timing && <div className="flex items-start gap-2"><dt className="sr-only">{t('mech.card.timing')}</dt><span className="mt-0.5 text-text-3 [&>svg]:size-icon-sm">{Icon.clock}</span><dd>{timing}</dd></div>}
+        {m.on_road && <div className="flex items-start gap-2"><dt className="sr-only">{t('mech.card.onRoadShort')}</dt><span className="mt-0.5 text-primary [&>svg]:size-icon-sm">{Icon.wrench}</span><dd className="font-semibold text-primary">{t('mech.card.onRoad')}</dd></div>}
+      </dl>
+      {works.length > 0 && (
+        <div className="mt-3">
+          <p className="mb-1.5 text-sm font-semibold text-text-2">{t('mech.card.work')}</p>
+          <div className="flex flex-wrap gap-1.5">{works.map((w) => <Tag key={w} strong>{w}</Tag>)}</div>
+        </div>
+      )}
+      {m.vehicles.length > 0 && (
+        <div className="mt-3">
+          <p className="mb-1.5 text-sm font-semibold text-text-2">{t('mech.card.vehicles')}</p>
+          <div className="flex items-center gap-3 rounded-md bg-surface-2 px-3 py-2 ring-1 ring-inset ring-border">
+            {vehicleIcons(3, 'h-8 w-11', 'h-5 w-8')}
+            <span className="min-w-0 flex-1 text-sm font-semibold">{vehicles}</span>
+          </div>
+        </div>
+      )}
+      {self && <p className="mt-3 flex items-center gap-1.5 text-sm text-text-2">{Icon.shield}{t('card.numberHidden')}</p>}
+      {actions && <div className="mt-auto pt-1">{actions}</div>}
     </article>
   )
 }

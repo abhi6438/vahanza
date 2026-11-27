@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { COVERAGE, FACILITIES, LANGS, LICENCES, pick, placeName, rupees, VEHICLES, WHEELS, WHEN, WORK, type Opt } from '../lib/catalog'
+import { COVERAGE, FACILITIES, LANGS, LICENCES, pick, placeName, rupees, VEHICLES, WHEELS, WHEN, WORK, WORK_TYPES, type Opt } from '../lib/catalog'
 import {
   cleared, DEFAULT_RADIUS, EXP_STEPS, RADII, SAVINGS_MAX_STEPS, SAVINGS_MIN_STEPS, sheetCount,
-  type AnyQuery, type DriverQuery, type JobQuery, type ListKind, type Radius, type Sort,
+  type AnyQuery, type DriverQuery, type JobQuery, type ListKind, type MechanicQuery, type Radius, type Sort,
 } from '../lib/search'
 import { track } from '../lib/track'
 import { useNavigate } from 'react-router-dom'
@@ -58,7 +58,7 @@ export function SearchFilterBar<T extends AnyQuery>({ kind, value, onChange, cou
 
   const n = sheetCount(value)
   const active = useActiveChips(kind, value, (next) => apply(next as T, 'chip'))
-  const ph = kind === 'drivers' ? t('sf.searchDrivers') : publicMode ? t('sf.searchJobsPublic') : t('sf.searchJobs')
+  const ph = kind === 'drivers' ? t('sf.searchDrivers') : kind === 'mechanics' ? t('sf.searchMechanics') : publicMode ? t('sf.searchJobsPublic') : t('sf.searchJobs')
 
   return (
     <div className="space-y-2.5">
@@ -113,7 +113,7 @@ function useActiveChips(kind: ListKind, q: AnyQuery, set: (q: AnyQuery) => void)
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const out: ReactNode[] = []
-  const chip = (key: string, label: string, next: Partial<DriverQuery & JobQuery>) =>
+  const chip = (key: string, label: string, next: Partial<DriverQuery & JobQuery & MechanicQuery>) =>
     out.push(<RemovableChip key={key} label={label} onRemove={() => set({ ...q, ...next } as AnyQuery)} />)
   const list = <K extends string>(opts: Opt<K>[], keys: string[]) => keys.map((k) => pick(opts.find((o) => o.key === k)?.label, lang)).join(', ')
 
@@ -123,8 +123,11 @@ function useActiveChips(kind: ListKind, q: AnyQuery, set: (q: AnyQuery) => void)
   }
   if (q.sort !== 'near') chip('sort', sortLabel(t, kind, q.sort), { sort: 'near' })
   if (q.wheels) chip('wheels', t('sf.wheelsN', { n: q.wheels }), { wheels: null })
-  if (q.verified) chip('verified', kind === 'drivers' ? t('sf.verifiedDrivers') : t('sf.verifiedOwners'), { verified: false })
-  if ('licence' in q) {
+  if (q.verified) chip('verified', kind === 'drivers' ? t('sf.verifiedDrivers') : kind === 'mechanics' ? t('sf.verifiedMechanics') : t('sf.verifiedOwners'), { verified: false })
+  if ('work_types' in q) {
+    if (q.work_types.length) chip('wt', list(WORK_TYPES, q.work_types), { work_types: [] })
+    if (q.onroad) chip('onroad', t('sf.onRoad'), { onroad: false })
+  } else if ('licence' in q) {
     if (q.licence) chip('licence', pick(LICENCES.find((l) => l.key === q.licence)?.label, lang), { licence: null })
     if (q.exp_min) chip('exp', t('sf.expChip', { n: q.exp_min }), { exp_min: null })
     if (q.savings_max) chip('smax', t('sf.upTo', { v: rupees(q.savings_max) }), { savings_max: null })
@@ -176,13 +179,14 @@ function FilterSheet<T extends AnyQuery>({ open, onClose, kind, value, count, on
     return () => { alive = false; window.clearTimeout(h) }
   }, [open, d]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const up = (patch: Partial<DriverQuery & JobQuery>) => setD((cur) => ({ ...cur, ...patch }) as T)
+  const up = (patch: Partial<DriverQuery & JobQuery & MechanicQuery>) => setD((cur) => ({ ...cur, ...patch }) as T)
   const toggle = (list: string[], k: string) => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k])
   const drivers = 'licence' in d
+  const mechanics = 'work_types' in d
   const city = d.place ? placeName(`${d.place.district}, ${d.place.state}`, lang) : ''
   const show = n === null ? t('sf.counting') : n < 0 ? t('sf.show') : n === 0 ? t('sf.showNone')
-    : kind === 'drivers' ? t('sf.showDrivers', { n, count: n }) : t('sf.showJobs', { n, count: n })
-  const sorts: Sort[] = ['near', 'new', 'pay', 'rating']
+    : kind === 'drivers' ? t('sf.showDrivers', { n, count: n }) : kind === 'mechanics' ? t('sf.showMechanics', { n, count: n }) : t('sf.showJobs', { n, count: n })
+  const sorts: Sort[] = mechanics ? ['near', 'new', 'rating'] : ['near', 'new', 'pay', 'rating']
 
   return (
     <Dialog open={open} onClose={onClose} title={t('sf.title')} side
@@ -222,16 +226,26 @@ function FilterSheet<T extends AnyQuery>({ open, onClose, kind, value, count, on
           </Group>
         )}
 
-        <Group title={drivers ? t('sf.wheelsDrivers') : t('sf.wheelsJobs')}>
-          <Chip selected={!d.wheels} onClick={() => up({ wheels: null })}>{t('sf.any')}</Chip>
-          {WHEELS.map((w) => <Chip key={w} selected={d.wheels === w} onClick={() => up({ wheels: d.wheels === w ? null : w })}>{t('sf.wheelsN', { n: w })}</Chip>)}
-        </Group>
+        {!mechanics && (
+          <Group title={drivers ? t('sf.wheelsDrivers') : t('sf.wheelsJobs')}>
+            <Chip selected={!d.wheels} onClick={() => up({ wheels: null })}>{t('sf.any')}</Chip>
+            {WHEELS.map((w) => <Chip key={w} selected={d.wheels === w} onClick={() => up({ wheels: d.wheels === w ? null : w })}>{t('sf.wheelsN', { n: w })}</Chip>)}
+          </Group>
+        )}
 
-        {drivers ? <DriverGroups d={d as DriverQuery} up={up} toggle={toggle} /> : <JobGroups d={d as JobQuery} up={up} toggle={toggle} />}
+        {mechanics ? (
+          <Group title={t('sf.workType')}>
+            {WORK_TYPES.map((w) => (
+              <Chip key={w.key} selected={(d as MechanicQuery).work_types.includes(w.key)}
+                onClick={() => up({ work_types: toggle((d as MechanicQuery).work_types, w.key) as MechanicQuery['work_types'] })}>{pick(w.label, lang)}</Chip>
+            ))}
+          </Group>
+        ) : drivers ? <DriverGroups d={d as DriverQuery} up={up} toggle={toggle} /> : <JobGroups d={d as JobQuery} up={up} toggle={toggle} />}
 
         <div className="divide-y divide-border rounded-lg border border-border bg-surface px-4">
-          <Switch checked={d.verified} onChange={(v) => up({ verified: v })} label={drivers ? t('sf.verifiedDrivers') : t('sf.verifiedOwners')} />
-          {drivers
+          {mechanics && <Switch checked={(d as MechanicQuery).onroad} onChange={(v) => up({ onroad: v })} label={t('sf.onRoad')} />}
+          <Switch checked={d.verified} onChange={(v) => up({ verified: v })} label={drivers ? t('sf.verifiedDrivers') : mechanics ? t('sf.verifiedMechanics') : t('sf.verifiedOwners')} />
+          {mechanics ? null : drivers
             ? <Switch checked={!!(d as DriverQuery).rating_min} onChange={(v) => up({ rating_min: v ? 4 : null })} label={t('sf.rating4')} />
             : <Switch checked={!!(d as JobQuery).new_days} onChange={(v) => up({ new_days: v ? 3 : null })} label={t('sf.new3')} />}
         </div>
@@ -240,7 +254,7 @@ function FilterSheet<T extends AnyQuery>({ open, onClose, kind, value, count, on
   )
 }
 
-type Up = (patch: Partial<DriverQuery & JobQuery>) => void
+type Up = (patch: Partial<DriverQuery & JobQuery & MechanicQuery>) => void
 type Toggle = (list: string[], k: string) => string[]
 
 function DriverGroups({ d, up, toggle }: { d: DriverQuery; up: Up; toggle: Toggle }) {

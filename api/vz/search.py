@@ -314,6 +314,56 @@ def job_order(sort: str, near: str) -> str:
     return near
 
 
+# ---------------------------------------------------------------- mechanics
+MECH_VEHICLES = VEHICLES
+WORK_TYPES = ("engine", "electrical", "tyre", "welding", "ac", "denting", "brake", "service")
+TIMINGS = ("day", "late", "h24")
+# A mechanic shows in lists only when set up, not blocked, shop open, with vehicles + work types (p = profile, m = mechanic_details).
+MECH_LISTED = """p.role = 'mechanic' and p.setup_done and not p.blocked
+          and m.is_open and cardinality(m.vehicles) > 0 and cardinality(m.work_types) > 0"""
+
+
+@dataclass
+class MechanicFilters:
+    work_types: list[str]
+    onroad: bool
+
+    def params(self) -> dict:
+        return {"work_types": self.work_types or None, "onroad": self.onroad}
+
+
+def mechanic_filters(
+    work_types: Optional[str] = Query(None, max_length=80),
+    onroad: bool = Query(False),
+) -> MechanicFilters:
+    return MechanicFilters(_list(work_types, set(WORK_TYPES), "work type"), onroad)
+
+
+def mechanic_where(public: bool = False) -> str:
+    """Extra conditions for the mechanic lists (p = profile, m = mechanic_details)."""
+    name = "split_part(p.name, ' ', 1) ilike %(prefix)s" if public else "p.name ilike %(like)s"
+    return f"""
+          and not %(nothing)s
+          and (%(vehicle)s::text is null or %(vehicle)s = any(m.vehicles))
+          and (%(work_types)s::text[] is null or m.work_types && %(work_types)s::text[])
+          and (not %(onroad)s or m.on_road)
+          and (not %(verified)s or p.verified)
+          and (not %(place_filter)s or lower(p.district) = lower(%(district)s)
+               or (p.location is not null and %(loc)s::extensions.geography is not null
+                   and extensions.st_dwithin(p.location, %(loc)s::extensions.geography, %(radius_m)s)))
+          and (%(text)s::text is null or {name} or p.business_name ilike %(like)s
+               or p.district ilike %(like)s or m.landmark ilike %(like)s)
+    """
+
+
+def mechanic_order(sort: str, near: str) -> str:
+    if sort == "new":
+        return "p.created_at desc"
+    if sort == "rating":
+        return "p.rating_avg desc nulls last, p.rating_count desc, p.created_at desc"
+    return near
+
+
 def page(rows: list, limit: int, offset: int) -> tuple[list[dict], int, bool]:
     """Rows carry `total` (count(*) over ()): take it off each row."""
     items, total = [], None

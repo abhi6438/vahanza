@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DiscoverArt, DriverArt, SearchArt } from '../assets/illustrations'
 import { Link } from 'react-router-dom'
 import { DriverCard } from '../components/cards'
-import { DriverContact, usePlaceName } from '../components/home'
+import { CityLine, DriverContact, TestBadge, useGreeting, usePaged, usePlaceName } from '../components/home'
 import { JobItem } from '../components/jobs'
 import { AppShell, CardGrid, HeroBar, WithRail } from '../components/shell'
 import { CardMenu, RatePrompt } from '../components/trust'
 import { useToast } from '../components/toast'
-import { Badge, Button, ButtonLink, Card, CardSkeletons, EmptyState, ErrorState, Icon, SectionTitle, Switch, HideableStack, HiddenChip, useHidden } from '../components/ui'
-import { listDrivers, listJobs, recordView, setAvailability, type DriverListItem, type Job, type ListPage } from '../lib/api'
+import { Button, ButtonLink, Card, CardSkeletons, EmptyState, ErrorState, Icon, SectionTitle, Switch, HideableStack, HiddenChip, useHidden } from '../components/ui'
+import { listDrivers, listJobs, recordView, setAvailability, type DriverListItem, type Job } from '../lib/api'
 import { cleared, EMPTY_DRIVERS, EMPTY_JOBS, isFiltered, useListQuery } from '../lib/search'
 import { SearchFilterBar } from '../components/search'
 import { GrowthCard } from '../components/growth'
@@ -22,6 +22,7 @@ import { track, trackScreen } from '../lib/track'
 import { CompleteCard, PinNudge } from '../components/nudges'
 import { HistoryNudge, RequestsCard, useHistoryRequests, useMyHistory } from '../components/history'
 import { HeroRewardChips, HomeRewardsCard } from '../components/rewards'
+import MechanicHome from './MechanicHome'
 
 /**
  * Home = what the user came for.
@@ -32,64 +33,11 @@ import { HeroRewardChips, HomeRewardsCard } from '../components/rewards'
 export default function Home() {
   const { profile } = useAuth()
   if (!profile) return null
+  if (profile.role === 'mechanic') return <MechanicHome />
   return profile.role === 'driver' ? <DriverHome /> : <OwnerHome />
 }
 
-function useGreeting() {
-  const { t } = useTranslation()
-  const { profile } = useAuth()
-  const first = (profile?.name || '').trim().split(/\s+/)[0]
-  return `${t('home.hello')}${first ? `, ${first}` : ''}`
-}
-
-function TestBadge() {
-  const { t } = useTranslation()
-  const { profile } = useAuth()
-  return profile?.is_test ? <Badge tone="action">{t('home.testAccount')}</Badge> : null
-}
-
-function CityLine({ city, onDark }: { city: string; onDark?: boolean }) {
-  const { t } = useTranslation()
-  if (!city) return <Link to="/setup?edit" className={onDark ? 'text-white/90 underline' : 'text-primary underline'}>{t('home.setPlace')}</Link>
-  // a location pill: where the lists are centred
-  return (
-    <Link to="/setup?edit" className={`press inline-flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-3 text-sm font-medium [&>svg]:size-icon-sm ${onDark ? 'bg-white/12 text-white ring-1 ring-inset ring-white/15 hover:bg-white/18' : 'bg-surface-2 text-text ring-1 ring-inset ring-border hover:ring-border-strong'}`}>
-      <span className={onDark ? 'text-action' : 'text-primary'}>{Icon.pin}</span><span className="truncate">{city}</span><span className="opacity-60 [&>svg]:size-3.5">{Icon.down}</span>
-    </Link>
-  )
-}
-
-/** Generic paged list loader used by both homes. */
-function usePaged<T>(load: (offset: number) => Promise<ListPage<T>>, deps: unknown[]) {
-  const [items, setItems] = useState<T[] | null>(null)
-  const [total, setTotal] = useState<number | null>(null)
-  const [place, setPlace] = useState<string | null>(null)
-  const [more, setMore] = useState(false)
-  const [error, setError] = useState(false)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [tick, setTick] = useState(0)
-  useEffect(() => {
-    let alive = true
-    setItems(null)
-    setError(false)
-    load(0).then((r) => { if (alive) { setItems(r.items); setMore(r.has_more); setTotal(r.total ?? null); setPlace(r.place ?? null) } }).catch(() => alive && setError(true))
-    return () => { alive = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, tick])
-  const loadMore = async () => {
-    setLoadingMore(true)
-    try {
-      const r = await load(items?.length || 0)
-      setItems((cur) => [...(cur || []), ...r.items])
-      setMore(r.has_more)
-    } finally {
-      setLoadingMore(false)
-    }
-  }
-  return { items, setItems, total, place, more, error, loadMore, loadingMore, retry: useCallback(() => setTick((n) => n + 1), []) }
-}
-
-function SafetyTips() {
+export function SafetyTips() {
   const { t } = useTranslation()
   return (
     <Card>
@@ -211,7 +159,7 @@ function AvailabilitySwitch({ onDark }: { onDark?: boolean }) {
   // phone header: one slim line — dot + "available" + a small switch (the long explanation is on the toast / profile)
   if (onDark) return (
     <button type="button" role="switch" aria-checked={available} disabled={busy} onClick={() => void toggle(!available)}
-      className="press flex h-11 w-full items-center gap-2.5 rounded-lg bg-white/10 px-3 text-left text-white ring-1 ring-inset ring-white/25 disabled:opacity-70">
+      className="press flex h-12 w-full items-center gap-2.5 rounded-lg bg-white/10 px-3 text-left text-white ring-1 ring-inset ring-white/25 disabled:opacity-70">
       {available ? <span className="live-dot" /> : <span className="size-2.5 rounded-full bg-white/40" />}
       <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">{available ? t('home.available') : t('home.notAvailable')}</span>
       <span className="shrink-0 text-xs text-white/70 max-[359px]:hidden">{available ? t('home.availableShort') : t('home.notAvailableShort')}</span>

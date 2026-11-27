@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from ..auth import AuthUser, current_user
 from .. import notify, rewards
+from .. import search as S
 from ..deps import get_db, tenant_id
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -46,6 +47,7 @@ def stats(days: int = Query(30, ge=7, le=180), ctx: dict = Depends(admin_ctx), d
         select
           count(*) filter (where role = 'driver')                                         as drivers,
           count(*) filter (where role = 'owner')                                          as owners,
+          count(*) filter (where role = 'mechanic')                                       as mechanics,
           count(*) filter (where created_at > now() - interval '1 day')                   as new_today,
           count(*) filter (where created_at > now() - make_interval(days => %(days)s))    as new_period,
           count(*) filter (where last_seen_at > now() - interval '1 day')                 as active_today,
@@ -54,7 +56,14 @@ def stats(days: int = Query(30, ge=7, le=180), ctx: dict = Depends(admin_ctx), d
           count(*) filter (where verified)                                                as verified,
           count(*) filter (where blocked)                                                 as blocked
         from public.profiles
-        where tenant_id = %(t)s and not is_test and role in ('driver', 'owner')
+        where tenant_id = %(t)s and not is_test and role in ('driver', 'owner', 'mechanic')
+        """,
+        p,
+    ).fetchone() or {}
+    mech_open = db.execute(
+        f"""
+        select count(*) as n from public.profiles p join public.mechanic_details m on m.profile_id = p.id
+        where p.tenant_id = %(t)s and not p.is_test and {S.MECH_LISTED}
         """,
         p,
     ).fetchone() or {}
@@ -205,7 +214,7 @@ def stats(days: int = Query(30, ge=7, le=180), ctx: dict = Depends(admin_ctx), d
           (select count(*) from public.verifications where tenant_id = %(t)s and status = 'pending') as verify_waiting,
           (select coalesce(round((avg(extract(epoch from reviewed_at - submitted_at)) / 3600)::numeric, 1), 0)
              from public.verifications where tenant_id = %(t)s and reviewed_at > now() - make_interval(days => %(days)s)) as verify_hours,
-          (select count(*) from public.profiles where tenant_id = %(t)s and verified and not is_test and role in ('driver', 'owner')) as verified
+          (select count(*) from public.profiles where tenant_id = %(t)s and verified and not is_test and role in ('driver', 'owner', 'mechanic')) as verified
         """,
         p,
     ).fetchone() or {}
@@ -227,7 +236,7 @@ def stats(days: int = Query(30, ge=7, le=180), ctx: dict = Depends(admin_ctx), d
         "trust": num(trust) | {"d7": float(retention.get("d7") or 0), "d30": float(retention.get("d30") or 0)},
         "growth": {"sources": sources, "shares": num(shares), "public": num(public)},
         "days": days,
-        "users": num(totals) | {"drivers_listed": listed.get("n", 0)},
+        "users": num(totals) | {"drivers_listed": listed.get("n", 0), "mechanics_open": mech_open.get("n", 0)},
         "posts": num(posts),
         "interests": interests.get("n", 0),
         "contacts": num(calls),
@@ -314,9 +323,9 @@ class ProfileReview(BaseModel):
 @router.post("/profiles/{profile_id}/review")
 def review_profile(profile_id: str, body: ProfileReview, ctx: dict = Depends(admin_ctx), db=Depends(get_db)):
     if body.action == "clear":
-        sql = "update public.profiles set check_flags = '[]'::jsonb where id = %s and tenant_id = %s and role in ('driver','owner') returning id"
+        sql = "update public.profiles set check_flags = '[]'::jsonb where id = %s and tenant_id = %s and role in ('driver','owner','mechanic') returning id"
     else:
-        sql = "update public.profiles set blocked = true where id = %s and tenant_id = %s and role in ('driver','owner') returning id"
+        sql = "update public.profiles set blocked = true where id = %s and tenant_id = %s and role in ('driver','owner','mechanic') returning id"
     if not db.execute(sql, (profile_id, ctx["tenant"])).fetchone():
         raise HTTPException(404, "Profile not found")
     _audit(db, ctx, "clear_profile" if body.action == "clear" else "block", "profile", profile_id, body.note)
@@ -326,7 +335,7 @@ def review_profile(profile_id: str, body: ProfileReview, ctx: dict = Depends(adm
 @router.get("/users")
 def users(
     q: str = Query("", max_length=60),
-    role: Optional[Literal["driver", "owner"]] = None,
+    role: Optional[Literal["driver", "owner", "mechanic"]] = None,
     flag: Optional[Literal["blocked", "verified", "test"]] = None,
     offset: int = Query(0, ge=0, le=100000),
     ctx: dict = Depends(admin_ctx),
@@ -339,7 +348,7 @@ def users(
                (select count(*) from public.posts p where p.owner_id = profiles.id) as posts,
                (select count(*) from public.interests i where i.driver_id = profiles.id) as interests
         from public.profiles
-        where tenant_id = %(t)s and role in ('driver', 'owner')
+        where tenant_id = %(t)s and role in ('driver', 'owner', 'mechanic')
           and (%(role)s::text is null or role::text = %(role)s)
           and (%(flag)s::text is null or (%(flag)s = 'blocked' and blocked) or (%(flag)s = 'verified' and verified) or (%(flag)s = 'test' and is_test))
           and (%(q)s = '' or name ilike '%%' || %(q)s || '%%' or business_name ilike '%%' || %(q)s || '%%'
@@ -366,7 +375,7 @@ def patch_user(profile_id: str, body: UserPatch, ctx: dict = Depends(admin_ctx),
         raise HTTPException(422, "Nothing to change")
     row = db.execute(
         "update public.profiles set verified = coalesce(%s, verified), blocked = coalesce(%s, blocked) "
-        "where id = %s and tenant_id = %s and role in ('driver','owner') returning verified, blocked",
+        "where id = %s and tenant_id = %s and role in ('driver','owner','mechanic') returning verified, blocked, role",
         (body.verified, body.blocked, profile_id, ctx["tenant"]),
     ).fetchone()
     if not row:
@@ -374,7 +383,7 @@ def patch_user(profile_id: str, body: UserPatch, ctx: dict = Depends(admin_ctx),
     if body.verified is not None:
         _audit(db, ctx, "verify" if body.verified else "unverify", "profile", profile_id, body.note)
         if body.verified:
-            notify.safe(db, rewards.award, ctx["tenant"], profile_id, "verified")
+            notify.safe(db, rewards.award, ctx["tenant"], profile_id, "verified", role=row.get("role"))   # role: no points for mechanics
         notify.safe(db, rewards.refresh_tick, ctx["tenant"], profile_id)
     if body.blocked is not None:
         _audit(db, ctx, "block" if body.blocked else "unblock", "profile", profile_id, body.note)
@@ -415,7 +424,7 @@ def review_report(report_id: str, body: ReportReview, ctx: dict = Depends(admin_
             row = db.execute("select owner_id from public.posts where id = %s", (target,)).fetchone()
             owner = str(row["owner_id"]) if row else None
         if owner:
-            db.execute("update public.profiles set blocked = true where id = %s and tenant_id = %s and role in ('driver','owner')", (owner, ctx["tenant"]))
+            db.execute("update public.profiles set blocked = true where id = %s and tenant_id = %s and role in ('driver','owner','mechanic')", (owner, ctx["tenant"]))
             _audit(db, ctx, "block", "profile", owner, body.note)
     elif body.action == "close_post":
         if r["target_type"] != "post":

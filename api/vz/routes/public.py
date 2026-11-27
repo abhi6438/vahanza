@@ -200,3 +200,67 @@ def public_driver_stats(district: Optional[str] = Query(None, max_length=60), db
         {"tenant": tenant, "district": d},
     ).fetchone() or {}
     return {k: int(row.get(k) or 0) for k in ("drivers", "drivers_here", "ready_now")} | {"district": d or None}
+
+
+# ---------------------------------------------------------------- mechanics (for owners / drivers, no login)
+@router.get("/mechanics")
+def public_mechanics(
+    f: S.Common = Depends(S.common),
+    mf: S.MechanicFilters = Depends(S.mechanic_filters),
+    limit: int = Query(20, ge=1, le=30),
+    offset: int = Query(0, ge=0, le=300),
+    db=Depends(get_db),
+    tenant: str = Depends(tenant_id),
+):
+    """Listed mechanics for a visitor who has not logged in: first name + initial, shop name, place, landmark,
+    vehicles, work types, rating, verified. No photo, no number, no id, no distance: "Call" asks to log in first."""
+    if f.sort == "pay":
+        raise HTTPException(422, {"code": "bad_sort"})
+    f.resolve(db)
+    near = """(%(district)s <> '' and lower(p.district) = lower(%(district)s)) desc,
+                 p.location operator(extensions.<->) %(loc)s::extensions.geography nulls last,
+                 p.verified desc, p.rating_avg desc nulls last, p.created_at desc"""
+    rows = db.execute(
+        f"""
+        select p.name, p.business_name, p.district, p.state, p.verified, p.rating_avg, p.rating_count,
+               m.landmark, m.vehicles, m.work_types, m.on_road, m.timing,
+               count(*) over () as total
+        from public.profiles p join public.mechanic_details m on m.profile_id = p.id
+        where p.tenant_id = %(tenant)s and {S.MECH_LISTED} and not p.is_test
+          {S.mechanic_where(public=True)}
+        order by {S.mechanic_order(f.sort, near)}
+        limit %(limit)s offset %(offset)s
+        """,
+        f.params() | mf.params() | {"tenant": tenant, "limit": limit, "offset": offset},
+    ).fetchall() or []
+    items, total, more = S.page(rows, limit, offset)
+    out = []
+    for r in items:
+        parts = (r.get("name") or "").split()
+        out.append({
+            "name": (parts[0] + (f" {parts[1][0]}." if len(parts) > 1 else "")) if parts else None,
+            "business_name": r.get("business_name"), "district": r.get("district"), "state": r.get("state"),
+            "landmark": r.get("landmark"), "verified": bool(r.get("verified")),
+            "rating_avg": float(r["rating_avg"]) if r.get("rating_avg") is not None else None,
+            "rating_count": int(r.get("rating_count") or 0),
+            "vehicles": r.get("vehicles") or [], "work_types": r.get("work_types") or [],
+            "on_road": bool(r.get("on_road")), "timing": r.get("timing"),
+        })
+    return {"items": out, "has_more": more, "total": total, "place": f.district if f.chosen else None}
+
+
+@router.get("/mechanic-stats")
+def public_mechanic_stats(district: Optional[str] = Query(None, max_length=60), db=Depends(get_db), tenant: str = Depends(tenant_id)):
+    """"Rewa: 6 mechanics" — listed mechanics, in the district and everywhere."""
+    d = (district or "").strip()
+    row = db.execute(
+        f"""
+        select count(*) as mechanics,
+               count(*) filter (where %(district)s <> '' and lower(p.district) = lower(%(district)s)) as mechanics_here,
+               count(*) filter (where m.on_road) as on_road
+        from public.profiles p join public.mechanic_details m on m.profile_id = p.id
+        where p.tenant_id = %(tenant)s and {S.MECH_LISTED} and not p.is_test
+        """,
+        {"tenant": tenant, "district": d},
+    ).fetchone() or {}
+    return {k: int(row.get(k) or 0) for k in ("mechanics", "mechanics_here", "on_road")} | {"district": d or None}

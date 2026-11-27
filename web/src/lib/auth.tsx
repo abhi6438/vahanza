@@ -1,14 +1,14 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import i18n from '../i18n'
-import { ApiError, getMe, heartbeat, startMe, type DriverDetails, type FleetGroup, type Me, type Profile } from './api'
+import { ApiError, getMe, heartbeat, startMe, type DriverDetails, type FleetGroup, type MechanicDetails, type Me, type Profile } from './api'
 import { clearLocalPin, clearPinAsk, LAST_PHONE, pinApi, saveLocalPin, setPinAsk } from './pin'
 import { clearInvite, clearSource, getSource } from './share'
 import { storage } from './storage'
 import { isValidIndianMobile, supabase, toE164 } from './supabase'
 import { track } from './track'
 
-export type Role = 'driver' | 'owner'
+export type Role = 'driver' | 'owner' | 'mechanic'
 export type Lang = 'hi' | 'en'
 type Status = 'loading' | 'signedOut' | 'needsRole' | 'ready' | 'blocked'
 
@@ -18,6 +18,8 @@ interface AuthState {
   profile: Profile | null
   driver: DriverDetails | null
   fleet: FleetGroup[]
+  /** mechanic shop details (role mechanic only) */
+  mechanic: MechanicDetails | null
   lang: Lang
   /** The person has picked a language before on this phone (returning users skip that screen). */
   langChosen: boolean
@@ -46,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [driver, setDriver] = useState<DriverDetails | null>(null)
   const [fleet, setFleet] = useState<FleetGroup[]>([])
+  const [mechanic, setMechanic] = useState<MechanicDetails | null>(null)
   const [lang, setLangState] = useState<Lang>('hi')
   const [langChosen, setLangChosen] = useState(false)
   const [pendingRole, setPendingRoleState] = useState<Role | null>(null)
@@ -55,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(me.profile)
     setDriver(me.driver ?? null)
     setFleet(me.fleet ?? [])
+    setMechanic(me.mechanic ?? null)
   }, [])
 
   const setPhotoUrl = useCallback((url: string | null) => {
@@ -218,8 +222,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [applyMe])
 
   const value = useMemo(
-    () => ({ status, session, profile, driver, fleet, lang, langChosen, pendingRole, suggestedRole, setLang, setPendingRole, sendOtp, verifyOtp, loginWithPin, chooseRole, logout, applyMe, setPhotoUrl }),
-    [status, session, profile, driver, fleet, lang, langChosen, pendingRole, suggestedRole, setLang, setPendingRole, sendOtp, verifyOtp, loginWithPin, chooseRole, logout, applyMe, setPhotoUrl],
+    () => ({ status, session, profile, driver, fleet, mechanic, lang, langChosen, pendingRole, suggestedRole, setLang, setPendingRole, sendOtp, verifyOtp, loginWithPin, chooseRole, logout, applyMe, setPhotoUrl }),
+    [status, session, profile, driver, fleet, mechanic, lang, langChosen, pendingRole, suggestedRole, setLang, setPendingRole, sendOtp, verifyOtp, loginWithPin, chooseRole, logout, applyMe, setPhotoUrl],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

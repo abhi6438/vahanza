@@ -42,14 +42,17 @@ import PostNew from './pages/PostNew'
 import Profile from './pages/Profile'
 import Settings from './pages/Settings'
 import Soon from './pages/Soon'
+import Mechanics from './pages/Mechanics'
 import Setup from './pages/Setup'
 import Splash from './pages/Splash'
 
 const PUBLIC = ['/language', '/login', '/otp', '/mpin']
 // no login needed: live jobs and one shared job (Sprint 8)
-const SOON_PATHS = ['/mechanics', '/parts', '/transport'] // coming-soon pages
-const isPublicJobs = (p: string) => ['/start', '/jobs', '/drivers', ...SOON_PATHS].includes(p) || /^\/jobs\/[A-Za-z0-9]{4,16}$/.test(p)
+// more no-login lists: /mechanics is the real list, /parts and /transport stay coming soon
+const EXTRA_PATHS = ['/mechanics', '/parts', '/transport']
+const isPublicJobs = (p: string) => ['/start', '/jobs', '/drivers', ...EXTRA_PATHS].includes(p) || /^\/jobs\/[A-Za-z0-9]{4,16}$/.test(p)
 const OPEN = ['/legal'] // reachable in any state
+const MECHANIC_BLOCKED = /^\/(posts(\/.*)?|interests|history(\/.*)?|history-requests|rewards|viewers|invite|mechanics)$/
 
 /** Sprint 11: the APK lock screen sits on top of every screen. */
 export default function App() {
@@ -85,7 +88,7 @@ function AppRoutes() {
       void Cap.addListener('backButton', ({ canGoBack }) => {
         if (closeTopOverlay()) return
         // no-login lists: back = choose again on "आप क्या ढूंढ रहे हैं?"
-        if (['/jobs', '/drivers', ...SOON_PATHS].includes(window.location.pathname)) { nav('/start'); return }
+        if (['/jobs', '/drivers', ...EXTRA_PATHS].includes(window.location.pathname)) { nav('/start'); return }
         const root = ['/home', '/admin', '/language', '/role', '/start'].includes(window.location.pathname)
         if (root || !canGoBack) void Cap.exitApp()
         else window.history.back()
@@ -139,7 +142,7 @@ function AppRoutes() {
     if (isPublicJobs(loc.pathname)) {
       return (
         <Routes>
-          {['/start', '/jobs', '/drivers', ...SOON_PATHS, '/jobs/:code'].map((p) => <Route key={p} path={p} element={<PublicJobs />} />)}
+          {['/start', '/jobs', '/drivers', ...EXTRA_PATHS, '/jobs/:code'].map((p) => <Route key={p} path={p} element={<PublicJobs />} />)}
         </Routes>
       )
     }
@@ -170,6 +173,8 @@ function AppRoutes() {
   }
   // First-time setup comes before everything else (settings stay reachable, e.g. to log out).
   if (status === 'ready' && profile && !profile.setup_done && !['/setup', '/settings'].includes(loc.pathname)) return <Navigate to="/setup" replace />
+  // mechanics: no posts, interests, work history, rewards, invite, viewers or the mechanic list in this release
+  if (status === 'ready' && profile?.role === 'mechanic' && MECHANIC_BLOCKED.test(loc.pathname)) return <Navigate to="/home" replace />
 
   return (
     <Routes>
@@ -198,7 +203,8 @@ function AppRoutes() {
       <Route path="/rewards" element={<Rewards />} />
       <Route path="/viewers" element={<Viewers />} />
       <Route path="/posts/:id/viewers" element={<Viewers />} />
-      {['/jobs', '/start', '/drivers', '/mechanics'].map((p) => <Route key={p} path={p} element={<Navigate to="/home" replace />} />)}
+      <Route path="/mechanics" element={<Mechanics />} />
+      {['/jobs', '/start', '/drivers'].map((p) => <Route key={p} path={p} element={<Navigate to="/home" replace />} />)}
       {['/parts', '/transport'].map((p) => <Route key={p} path={p} element={<Navigate to="/soon" replace />} />)}
       <Route path="/jobs/:code" element={<PublicJobs />} />
       <Route path="*" element={<Navigate to="/home" replace />} />

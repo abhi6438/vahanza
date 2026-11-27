@@ -16,6 +16,7 @@ from .admin import _audit, admin_ctx
 from .photo import MAX_BYTES, _sniff
 
 router = APIRouter(tags=["verify"])
+KIND_BY_ROLE = {"driver": "driver_licence", "owner": "owner_business", "mechanic": "mechanic_shop"}
 COLS = "id, kind, status, reason, doc_url, selfie_url, submitted_at, reviewed_at"
 
 
@@ -25,8 +26,8 @@ def _me(db, user: AuthUser, tenant: str) -> dict:
         raise HTTPException(404, "Profile not found")
     if me["blocked"]:
         raise HTTPException(403, "Account blocked")
-    if me["role"] not in ("driver", "owner"):
-        raise HTTPException(403, "Drivers and owners only")
+    if me["role"] not in ("driver", "owner", "mechanic"):
+        raise HTTPException(403, "Drivers, owners and mechanics only")
     return me
 
 
@@ -68,7 +69,7 @@ async def put_photo(part: Literal["doc", "selfie"], request: Request, user: Auth
         raise HTTPException(409, {"code": "pending"})
     draft = last if last and last["status"] == "draft" else db.execute(
         "insert into public.verifications (tenant_id, profile_id, kind) values (%s, %s, %s) returning " + COLS,
-        (tenant, user.id, "driver_licence" if me["role"] == "driver" else "owner_business"),
+        (tenant, user.id, KIND_BY_ROLE[me["role"]]),
     ).fetchone()
     try:
         url = blob.put(f"{tenant}/verify/{user.id}/{part}", data, ctype)
@@ -139,8 +140,9 @@ def review(vid: int, body: Review, ctx: dict = Depends(admin_ctx), db=Depends(ge
     if not row:
         raise HTTPException(404, "Not pending")
     if ok:
-        db.execute("update public.profiles set verified = true where id = %s", (row["profile_id"],))
-        notify.safe(db, rewards.award, ctx["tenant"], str(row["profile_id"]), "verified")
+        who = db.execute("update public.profiles set verified = true where id = %s returning role", (row["profile_id"],)).fetchone() or {}
+        # role passed so mechanics (verified badge only) get no points
+        notify.safe(db, rewards.award, ctx["tenant"], str(row["profile_id"]), "verified", role=who.get("role"))
         notify.safe(db, rewards.refresh_tick, ctx["tenant"], str(row["profile_id"]))
     # photos are not kept after the check
     blob.delete(old["doc_url"])
