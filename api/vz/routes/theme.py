@@ -129,7 +129,7 @@ def manifest(db=Depends(get_db), tenant: str = Depends(tenant_id)):
     light = (b.get("colors") or {}).get("light") or {}
     row = db.execute("select name, theme_published from public.tenants where id = %s", (tenant,)).fetchone() or {}
     t = row.get("theme_published") or {}
-    header = t.get("headerColor") or t.get("secondaryColor") or light.get("header") or "#0A4D5A"
+    header = t.get("headerColor") or t.get("secondaryColor") or light.get("header") or "#1769D2"
     name = b.get("name") or row.get("name") or "App"
     body = {
         "name": name, "short_name": name, "description": b.get("taglineEn") or "", "lang": "hi",

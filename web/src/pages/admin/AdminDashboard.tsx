@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Icon3D } from '../../components/icon3d'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Icon } from '../../components/ui'
@@ -27,7 +28,7 @@ export default function AdminDashboard() {
         <div className="flex rounded-md bg-surface-2 p-1 ring-1 ring-inset ring-border" role="group" aria-label={t('admin.range')}>
           {RANGES.map((d) => (
             <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}
-              className="press rounded-sm px-3 py-1.5 text-sm font-semibold text-text-2 hover:text-text aria-pressed:bg-surface-3 aria-pressed:text-primary aria-pressed:shadow-md">
+              className="press rounded-sm px-3 py-1.5 text-sm font-semibold text-text-2 hover:text-text aria-pressed:bg-surface-3 aria-pressed:text-primary aria-pressed:shadow-sm">
               {t('admin.days', { n: d })}
             </button>
           ))}
@@ -43,13 +44,13 @@ export default function AdminDashboard() {
             </Link>
           )}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Tile icon={Icon.user} label={t('admin.k.drivers')} value={s.users.drivers} sub={t('admin.k.listed', { n: nf(s.users.drivers_listed) })} />
-            <Tile icon={Icon.truck} label={t('admin.k.owners')} value={s.users.owners} sub={t('admin.k.verified', { n: nf(s.users.verified) })} />
-            <Tile icon={Icon.zap} label={t('admin.k.activeToday')} value={s.users.active_today} sub={t('admin.k.onlineNow', { n: nf(s.users.online_now) })} />
+            <Tile icon={<Icon3D name="driver" size="xs" eager />} big label={t('admin.k.drivers')} value={s.users.drivers} sub={t('admin.k.listed', { n: nf(s.users.drivers_listed) })} />
+            <Tile icon={<Icon3D name="truck" size="xs" eager />} big label={t('admin.k.owners')} value={s.users.owners} sub={t('admin.k.verified', { n: nf(s.users.verified) })} />
+            <Tile icon={<Icon3D name="chart" size="xs" eager />} big label={t('admin.k.activeToday')} value={s.users.active_today} sub={t('admin.k.onlineNow', { n: nf(s.users.online_now) })} />
             <Tile icon={Icon.sparkle} label={t('admin.k.newPeriod', { n: s.days })} value={s.users.new_period} sub={t('admin.k.today', { n: nf(s.users.new_today) })} />
             <Tile icon={Icon.list} label={t('admin.k.livePosts')} value={s.posts.live} sub={t('admin.k.driversWanted', { n: nf(s.posts.drivers_wanted) })} />
             <Tile icon={Icon.heart} label={t('admin.k.interests', { n: s.days })} value={s.interests} />
-            <Tile icon={Icon.phone} label={t('admin.k.contacts', { n: s.days })} value={s.contacts.calls + s.contacts.whatsapp} sub={t('admin.k.callWa', { c: nf(s.contacts.calls), w: nf(s.contacts.whatsapp) })} />
+            <Tile icon={<Icon3D name="phone" size="xs" eager />} big label={t('admin.k.contacts', { n: s.days })} value={s.contacts.calls + s.contacts.whatsapp} sub={t('admin.k.callWa', { c: nf(s.contacts.calls), w: nf(s.contacts.whatsapp) })} />
             <Tile icon={Icon.clock} label={t('admin.k.time')} value={s.time.avg_minutes} unit={t('admin.min')} sub={t('admin.k.sessions', { n: nf(s.time.sessions) })} />
           </div>
 
@@ -113,11 +114,12 @@ export default function AdminDashboard() {
   )
 }
 
-function Tile({ label, value, sub, unit, icon }: { label: string; value: number; sub?: string; unit?: string; icon?: React.ReactNode }) {
+/** One number. `big` = a 3D icon (the four headline numbers); the rest use a small Lucide icon. */
+function Tile({ label, value, sub, unit, icon, big }: { label: string; value: number; sub?: string; unit?: string; icon?: React.ReactNode; big?: boolean }) {
   return (
     <div className="card-lift rounded-lg border border-border bg-surface p-card shadow-sm">
-      <p className="flex items-center gap-2 text-sm font-medium text-text-2">{icon && <span className="icon-tile size-7 bg-primary-soft text-primary [&>svg]:size-icon-sm">{icon}</span>}<span className="min-w-0 truncate">{label}</span></p>
-      <p className="mt-2.5 font-display text-3xl font-semibold leading-none tracking-[-0.02em]">
+      <p className="flex items-center gap-2 text-sm font-medium text-text-2">{icon && <span className={`icon-tile size-8 ${big ? 'bg-surface-2' : 'bg-primary-soft text-primary [&>svg]:size-icon-sm'}`}>{icon}</span>}<span className="min-w-0 truncate">{label}</span></p>
+      <p className="mt-2.5 font-display text-3xl font-bold leading-none">
         {nf(value)}
         {unit && <small className="ml-1 text-base font-semibold text-text-2">{unit}</small>}
       </p>
@@ -129,7 +131,7 @@ function Tile({ label, value, sub, unit, icon }: { label: string; value: number;
 function Card({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   return (
     <section className="rounded-lg border border-border bg-surface p-card shadow-sm">
-      <h2 className="font-display text-lg font-semibold tracking-[-0.005em]">{title}</h2>
+      <h2 className="font-display text-lg font-semibold">{title}</h2>
       {sub && <p className="text-sm text-text-2">{sub}</p>}
       <div className="mt-3">{children}</div>
     </section>
@@ -223,7 +225,7 @@ function BarList({ items, percentOfFirst }: { items: [string, number][]; percent
             <span className="font-semibold">{nf(v)}{percentOfFirst && first > 0 && <span className="ml-1.5 font-normal text-text-2">{Math.round((v / first) * 100)}%</span>}</span>
           </div>
           <div className="h-2.5 rounded-full" style={{ background: 'var(--chart-grid)' }}>
-            <div className="h-2.5 rounded-full transition-[width] duration-700 ease-[var(--ease-out)]" style={{ width: `${(v / max) * 100}%`, background: 'linear-gradient(90deg, var(--chart-1), color-mix(in srgb, var(--chart-1) 70%, #fff))', minWidth: v ? 6 : 0 }} />
+            <div className="h-2.5 rounded-full transition-[width] duration-700 ease-[var(--ease-out)]" style={{ width: `${(v / max) * 100}%`, background: 'var(--chart-1)', minWidth: v ? 6 : 0 }} />
           </div>
         </div>
       ))}

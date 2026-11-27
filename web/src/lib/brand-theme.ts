@@ -127,10 +127,10 @@ function mix(a: string, b: string, t: number): string {
 
 // ---------------------------------------------------------------- presets
 export interface Preset { key: string; label: [string, string]; primary: string; accent: string; secondary: string | null }
-/** Ready-made themes for the Theme Builder. Blue is the suggested default ("Reset" picks it). The brand's
- *  own colours (teal for Vahanza) are offered separately as "Original", so there is no duplicate here. */
+/** Ready-made themes for the Theme Builder. Blue is the suggested default ("Reset" picks it); it matches the
+ *  brand's own flat palette (brands/<id>.json), which is also offered as "Original". */
 export const PRESETS: Preset[] = [
-  { key: 'blue', label: ['नीला', 'Blue'], primary: '#1D4ED8', accent: '#F59E0B', secondary: null },
+  { key: 'blue', label: ['नीला', 'Blue'], primary: '#1769D2', accent: '#F29D26', secondary: null },
   { key: 'sky', label: ['आसमानी', 'Sky'], primary: '#0369A1', accent: '#F59E0B', secondary: null },
   { key: 'cyan', label: ['फ़िरोज़ी', 'Cyan'], primary: '#0E7490', accent: '#F97316', secondary: null },
   { key: 'emerald', label: ['पन्ना', 'Emerald'], primary: '#047857', accent: '#F59E0B', secondary: null },
@@ -151,13 +151,14 @@ export const PRESETS: Preset[] = [
 export const SUGGESTED = PRESETS[0]
 
 export const DEFAULT_THEME: ThemeConfig = {
-  primaryColor: '#0D5C6C', secondaryColor: '#0A4D5A', accentColor: '#F5A623',
-  mode: 'system', radius: 'medium', density: 'comfortable', preset: 'teal',
+  primaryColor: '#1769D2', secondaryColor: '#1769D2', accentColor: '#F29D26',
+  mode: 'system', radius: 'medium', density: 'comfortable', preset: 'brand',
 }
 
 // ---------------------------------------------------------------- the generator
-const SUCCESS = { light: '#178A4A', dark: '#33B46E' }
-const DANGER = { light: '#C63A31', dark: '#EA6A5F' }
+// status colours used when the brand JSON has none (call = secondary / success)
+const SUCCESS = { light: '#16834A', dark: '#45C27D' }
+const DANGER = { light: '#D93025', dark: '#EA6A5F' }
 
 /**
  * Light: the picked primary as-is for fills (darkened only if it would vanish on white), soft tints
@@ -190,14 +191,14 @@ export function generate(cfg: ThemeConfig, base?: { light?: Palette; dark?: Pale
     'on-primary': onColor(lBrand, hue),
     focus: oklch(clamp(lb.l + 0.06, 0.45, 0.62), Math.max(lb.c, 0.12), hue),
     header: lHeader,
-    'header-alt': base?.light?.headerAlt || oklch(lh.l + 0.07, lh.c * 1.1, lh.h),
+    'header-alt': base?.light?.headerAlt || lHeader, // flat: no gradient
     'on-header': onColor(lHeader, lh.h),
     accent: lAccent,
     'accent-soft': base?.light?.accentSoft || oklch(0.96, Math.min(A.c * 0.3, 0.045), A.h),
     'accent-ink': base?.light?.accentInk || oklch(0.42, Math.min(A.c * 0.75, 0.11), A.h),
     'on-action': onColor(lAccent, A.h),
-    call: SUCCESS.light,
-    danger: DANGER.light,
+    call: base?.light?.call || SUCCESS.light,
+    danger: base?.light?.danger || DANGER.light,
     ink: base?.light?.ink || oklch(0.24, nc * 0.16, hue),
     muted: base?.light?.muted || oklch(0.5, nc * 0.14, hue),
     'text-3': oklch(0.62, nc * 0.1, hue),
@@ -211,8 +212,8 @@ export function generate(cfg: ThemeConfig, base?: { light?: Palette; dark?: Pale
   }
   light['on-success'] = onColor(light.call, 150)
   light['on-error'] = onColor(light.danger, 25)
-  light['success-soft'] = mix(light.call, lCard, 0.88)
-  light['error-soft'] = mix(light.danger, lCard, 0.9)
+  light['success-soft'] = mix(light.call, lCard, 0.965)
+  light['error-soft'] = mix(light.danger, lCard, 0.972)
 
   // ---- dark
   const dCard = base?.dark?.card || oklch(0.205, Math.min(nc * 0.14, 0.02), hue)
@@ -232,14 +233,14 @@ export function generate(cfg: ThemeConfig, base?: { light?: Palette; dark?: Pale
     'on-primary': onColor(dBrand, hue),
     focus: oklch(Math.max(db.l, 0.72), Math.max(db.c, 0.11), hue),
     header: dHeader,
-    'header-alt': base?.dark?.headerAlt || oklch(dh.l + 0.1, Math.min(dh.c * 1.5, 0.08), dh.h),
+    'header-alt': base?.dark?.headerAlt || dHeader,
     'on-header': onColor(dHeader, dh.h),
     accent: dAccent,
     'accent-soft': base?.dark?.accentSoft || oklch(0.28, Math.min(A.c * 0.35, 0.05), A.h),
     'accent-ink': base?.dark?.accentInk || oklch(0.87, Math.min(A.c * 0.6, 0.09), A.h),
     'on-action': onColor(dAccent, A.h),
-    call: SUCCESS.dark,
-    danger: DANGER.dark,
+    call: base?.dark?.call || SUCCESS.dark,
+    danger: base?.dark?.danger || DANGER.dark,
     ink: base?.dark?.ink || oklch(0.94, nc * 0.06, hue),
     muted: base?.dark?.muted || oklch(0.72, nc * 0.14, hue),
     'text-3': oklch(0.58, nc * 0.12, hue),

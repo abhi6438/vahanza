@@ -88,7 +88,7 @@ export default function AdminAppearance() {
         <>
           <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="font-display text-2xl font-semibold tracking-[-0.01em]">{t('appearance.heading')}</h1>
+              <h1 className="font-display text-2xl font-semibold">{t('appearance.heading')}</h1>
               <p className="mt-1 max-w-xl text-text-2">{t('appearance.sub')}</p>
             </div>
             {status}
@@ -144,7 +144,7 @@ export default function AdminAppearance() {
             </div>
           </div>
 
-          <div className="sticky bottom-[calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))+8px)] z-20 mt-5 rounded-lg border border-border bg-surface-3/95 p-3 shadow-lg backdrop-blur lg:hidden">{actions}</div>
+          <div className="sticky bottom-[calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))+8px)] z-20 mt-5 rounded-lg border border-border bg-surface-3 p-3 shadow-lg lg:hidden">{actions}</div>
           <ConfirmDialog open={confirmReset} title={t('appearance.backToBrandTitle')} body={t('appearance.backToBrandBody')}
             confirmLabel={t('appearance.backToBrandYes')} busy={busy === 'reset'} onConfirm={() => void run('reset')} onCancel={() => setConfirmReset(false)} />
         </>
@@ -196,7 +196,7 @@ function ThemePicker({ cfg, state, onPick }: { cfg: ThemeConfig; state: ThemeSta
         {on && <span className="ml-auto text-primary [&>svg]:size-3.5">{Icon.check}</span>}
       </span>
       <span className="w-full truncate text-sm">{label}</span>
-      {tag && <span className="absolute -top-2 right-1.5 rounded-full bg-primary px-1.5 text-[0.625rem] font-bold leading-4 text-on-primary">{tag}</span>}
+      {tag && <span className="absolute -top-2 right-1.5 rounded-full bg-primary px-1.5 text-xs font-bold leading-4 text-on-primary">{tag}</span>}
     </button>
   )
   const grid = 'grid grid-cols-3 gap-2 min-[400px]:grid-cols-4 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5'
@@ -341,7 +341,7 @@ function Preview({ cfg, dark, onDark }: { cfg: ThemeConfig; dark: boolean; onDar
       {/* everything below uses the draft palette, radius and density */}
       <div className="theme-scope" data-theme={dark ? 'dark' : 'light'} data-radius={cfg.radius} data-density={cfg.density} style={style} lang={i18n.language}>
         {/* app header + tabs */}
-        <div className="surface-hero rounded-b-[1.5rem] px-4 pb-4 pt-3 shadow-md">
+        <div className="surface-hero rounded-b-xl px-4 pb-4 pt-3">
           <div className="flex h-10 items-center gap-2">
             <span className="font-display text-lg font-semibold text-on-header">{t('appearance.pv.hello')}</span>
             <span className="flex-1" />
@@ -427,10 +427,10 @@ function Preview({ cfg, dark, onDark }: { cfg: ThemeConfig; dark: boolean; onDar
         </div>
 
         {/* bottom navigation */}
-        <nav aria-label={t('appearance.pv.nav')} className="glass grid grid-cols-4 border-t border-border">
+        <nav aria-label={t('appearance.pv.nav')} className="grid grid-cols-4 border-t border-border bg-surface">
           {[[Icon.home, 'home'], [Icon.list, 'posts'], [Icon.wrench, 'mechanic'], [Icon.user, 'profile']].map(([ic, k], i) => (
             <button key={k as string} type="button" onClick={() => setTab(i)} aria-current={tab === i ? 'page' : undefined}
-              className={`press flex h-nav flex-col items-center justify-center gap-0.5 text-[0.6875rem] ${tab === i ? 'font-semibold text-primary' : 'font-medium text-text-2'}`}>
+              className={`press flex h-nav flex-col items-center justify-center gap-0.5 text-xs ${tab === i ? 'font-semibold text-primary' : 'font-medium text-text-2'}`}>
               <span className={`grid h-7 w-14 place-items-center rounded-full text-[length:var(--icon-size-md)] ${tab === i ? 'bg-primary-soft' : ''}`}>{ic}</span>
               {t(`tabs.${k === 'mechanic' ? 'mechanic' : k}`)}
             </button>

@@ -2,7 +2,7 @@
 self.addEventListener('push', (event) => {
   let d = {}
   try { d = event.data ? event.data.json() : {} } catch (e) { d = { title: event.data && event.data.text() } }
-  const title = d.title || 'Vahanza'
+  const title = d.title || 'VahanAdda'
   event.waitUntil(
     self.registration.showNotification(title, {
       body: d.body || '',

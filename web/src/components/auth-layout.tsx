@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { brand } from '../lib/brand'
 import { useIsDesktop } from '../lib/layout'
 import { BrandMark } from './shell'
-import { HeroRoadArt } from '../assets/illustrations'
+import { Icon3D } from './icon3d'
 import { FooterBar, Frame, Icon, IconButton, Screen, ThemeToggle, TopBar } from './ui'
 
 /**
@@ -27,24 +27,23 @@ export function AuthLayout({ title, back = true, footer, children }: { title: st
   const en = i18n.language === 'en'
   return (
     <div className="grid min-h-full grid-cols-[minmax(380px,5fr)_7fr]">
-      <aside className="surface-hero sticky top-0 flex h-dvh flex-col justify-between overflow-hidden p-10 xl:p-14">
+      <aside className="surface-hero sticky top-0 flex h-dvh flex-col justify-between p-10 xl:p-14">
         <div className="flex items-center gap-3">
           <BrandMark size={42} />
-          <span className="font-display text-2xl font-semibold tracking-[-0.01em]">{brand.name}</span>
+          <span className="font-display text-2xl font-bold">{brand.name}</span>
         </div>
         <div className="max-w-md">
-          <p className="font-display text-[2.5rem] font-semibold leading-[1.1] tracking-[-0.02em]">{en ? brand.taglineEn : brand.taglineHi}</p>
-          <ul className="mt-7 space-y-3.5 text-white/90">
-            {([['free', Icon.money], ['direct', Icon.phone], ['checked', Icon.shield]] as const).map(([k, ic]) => (
-              <li key={k} className="flex items-center gap-3">
-                <span className="icon-tile size-9 bg-white/10 text-action ring-1 ring-inset ring-white/15 [&>svg]:size-icon-md">{ic}</span>
+          <p className="font-display text-3xl font-bold leading-tight">{en ? brand.taglineEn : brand.taglineHi}</p>
+          <ul className="mt-7 space-y-3">
+            {([['free', 'gift'], ['direct', 'phone'], ['checked', 'check']] as const).map(([k, ic]) => (
+              <li key={k} className="flex items-center gap-3 text-lg">
+                <span className="icon-tile size-12 rounded-lg bg-white/15"><Icon3D name={ic} size="sm" eager /></span>
                 <span>{t(`auth.point.${k}`)}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-8 -mx-2 max-w-sm"><HeroRoadArt /></div>
         </div>
-        <p className="text-sm text-white/60">{brand.nameHi} · {en ? brand.taglineHi : brand.taglineEn}</p>
+        <p className="text-sm opacity-80">{brand.nameHi} · {en ? brand.taglineHi : brand.taglineEn}</p>
       </aside>
       <div className="flex min-w-0 flex-col">
         <header className="flex h-header items-center gap-2 px-8">
@@ -53,7 +52,7 @@ export function AuthLayout({ title, back = true, footer, children }: { title: st
           <ThemeToggle />
         </header>
         <main id="main" className="flex flex-1 items-center justify-center px-8 pb-16">
-          <div className="anim-rise w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-lg">
+          <div className="anim-rise w-full max-w-md rounded-lg border border-border bg-surface p-8 shadow-sm">
             {children}
             {footer && <div className="mt-8">{footer}</div>}
           </div>

@@ -5,7 +5,7 @@ import { H, Icon, Sub } from '../components/ui'
 import { useAuth, type Role as R } from '../lib/auth'
 import { track, trackScreen } from '../lib/track'
 import { getSeeking } from '../lib/share'
-import { DriverArt, FleetArt, MechanicArt } from '../assets/illustrations'
+import { Icon3D } from '../components/icon3d'
 
 export default function Role() {
   const { t } = useTranslation()
@@ -44,18 +44,18 @@ export default function Role() {
         <div className="flex flex-col gap-3">
           <button className={card} disabled={busy} data-invited={invited === 'owner'} onClick={() => pick('owner')}>
             {forYou('owner')}
-            <span className="w-24 shrink-0"><FleetArt /></span>
+            <span className="icon-tile size-16 rounded-lg bg-primary-soft"><Icon3D name="truck" size="lg" eager /></span>
             <span className="min-w-0 flex-1"><strong className="block font-display text-lg font-semibold">{t('role.owner')}</strong><span className="text-sm text-text-2">{t('role.ownerSub')}</span></span>
             <span className="icon-tile size-9 rounded-full bg-primary-soft text-primary">{Icon.chevron}</span>
           </button>
           <button className={`${card} ${invited === 'driver' ? 'order-first' : ''}`} disabled={busy} data-invited={invited === 'driver'} onClick={() => pick('driver')}>
             {forYou('driver')}
-            <span className="w-24 shrink-0"><DriverArt /></span>
+            <span className="icon-tile size-16 rounded-lg bg-primary-soft"><Icon3D name="driver" size="lg" eager /></span>
             <span className="min-w-0 flex-1"><strong className="block font-display text-lg font-semibold">{t('role.driver')}</strong><span className="text-sm text-text-2">{t('role.driverSub')}</span></span>
             <span className="icon-tile size-9 rounded-full bg-primary-soft text-primary">{Icon.chevron}</span>
           </button>
           <button className={card} disabled>
-            <span className="w-24 shrink-0 opacity-70 grayscale-[.4]"><MechanicArt /></span>
+            <span className="icon-tile size-16 rounded-lg bg-surface-2 opacity-70 grayscale-[.4]"><Icon3D name="wrench" size="lg" /></span>
             <span>
               <strong className="block font-display text-lg font-semibold">{t('role.mechanic')}</strong>
               <span className="text-sm text-text-2">{t('role.mechanicSub')}</span>

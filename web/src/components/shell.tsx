@@ -42,11 +42,11 @@ export function useNavItems(adminQueue?: number): NavItem[] {
   ]
 }
 
-/** Brand mark: a saffron tile with a teal "V" drawn as a road (dashed centre line) — Vahanza, on the move. */
+/** Brand mark: a solid saffron tile with a "V" drawn as a road (dashed centre line). Logo not final yet. */
 export function BrandMark({ size = 36 }: { size?: number }) {
   return (
-    <span className="grid shrink-0 place-items-center rounded-[30%] shadow-[0_2px_6px_-2px_rgb(0_0_0/0.3),inset_0_1px_0_rgb(255_255_255/0.45)]"
-      style={{ width: size, height: size, background: 'linear-gradient(160deg, color-mix(in srgb, var(--c-accent) 85%, #fff 15%), var(--c-accent))' }} aria-hidden>
+    <span className="grid shrink-0 place-items-center rounded-[30%]"
+      style={{ width: size, height: size, background: 'var(--c-accent)' }} aria-hidden>
       <svg viewBox="0 0 32 32" width={size * 0.66} height={size * 0.66}>
         <path d="M5 6l11 21L27 6" fill="none" stroke="var(--c-header)" strokeWidth="6.2" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M5 6l11 21L27 6" fill="none" stroke="#fff" strokeWidth="1.3" strokeDasharray="2.4 2.6" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
@@ -100,11 +100,11 @@ function DesktopShell({ title, sub, actions, back, width = 'default', adminQueue
       <SkipLink />
       <Sidebar adminQueue={adminQueue} />
       <div className="flex min-w-0 flex-col">
-        <header className="glass sticky top-0 z-30 border-b border-border">
+        <header className="sticky top-0 z-30 border-b border-border bg-surface">
           <div className={`mx-auto flex h-header w-full items-center gap-3 px-[var(--page-gutter)] ${WIDTH[width]}`}>
             {back && <IconButton tone="outline" label={t('back')} onClick={() => nav(-1)}>{Icon.back}</IconButton>}
             <div className="min-w-0 flex-1">
-              <h1 className="truncate font-display text-xl font-semibold leading-tight tracking-[-0.01em]">{title}</h1>
+              <h1 className="truncate font-display text-xl font-semibold leading-tight">{title}</h1>
               {sub && <div className="truncate text-sm text-text-2">{sub}</div>}
             </div>
             {actions}
@@ -149,7 +149,7 @@ function Sidebar({ adminQueue }: { adminQueue?: number }) {
       <Link to={isAdmin ? '/admin' : '/home'} className="mb-6 flex items-center gap-2.5 px-2">
         <BrandMark size={34} />
         <span className="leading-tight">
-          <span className="block font-display text-lg font-semibold tracking-[-0.01em] text-text">{brand.name}</span>
+          <span className="block font-display text-lg font-semibold text-text">{brand.name}</span>
           <span className="block text-xs text-text-2">{isAdmin ? t('admin.title') : brand.nameHi}</span>
         </span>
       </Link>
@@ -162,7 +162,7 @@ function Sidebar({ adminQueue }: { adminQueue?: number }) {
           </NavLink>
         ))}
       </nav>
-      <p className="mb-1.5 mt-6 px-3 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-text-3">{t('nav.more')}</p>
+      <p className="mb-1.5 mt-6 px-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-3">{t('nav.more')}</p>
       <nav aria-label={t('nav.more')} className="flex flex-col gap-1">
         {!isAdmin && (
           <NavLink to="/notifications" className={item}>
@@ -222,7 +222,7 @@ function MobileShell({ title, heroTop, hero, back, mobileActions, adminQueue, ch
 
   // header: always on screen
   const header = back ? (
-    <header className="glass border-b border-border" style={safeTop}>
+    <header className="border-b border-border bg-surface" style={safeTop}>
       <div className={`mx-auto flex h-header items-center gap-1 ${tablet ? 'max-w-3xl px-4' : 'px-2'}`}>
         <IconButton label={t('back')} onClick={() => nav(-1)}>{Icon.back}</IconButton>
         <h1 className="min-w-0 flex-1 truncate font-display text-lg font-semibold">{title}</h1>
@@ -234,7 +234,7 @@ function MobileShell({ title, heroTop, hero, back, mobileActions, adminQueue, ch
       <div className={`mx-auto ${container}`}>
         {heroTop ?? (
           <div className="flex h-header items-center gap-1">
-            <h1 className="min-w-0 flex-1 truncate font-display text-xl font-semibold tracking-[-0.01em]">{title}</h1>
+            <h1 className="min-w-0 flex-1 truncate font-display text-xl font-semibold">{title}</h1>
             {mobileActions}
             {!admin && <Bell tone="onDark" />}
             <ThemeToggle tone="onDark" />
@@ -258,7 +258,7 @@ function MobileShell({ title, heroTop, hero, back, mobileActions, adminQueue, ch
       <Frame header={header} footer={tabs ? <BottomNav adminQueue={adminQueue} /> : undefined}>
         {/* the rest of the teal header (city, main action) scrolls away under the fixed bar */}
         {!back && hero && (
-          <div className="surface-hero surface-hero-cont -mt-px rounded-b-[1.75rem] shadow-md">
+          <div className="surface-hero surface-hero-cont -mt-px rounded-b-xl">
             <div className={`mx-auto pb-3 ${container}`}>{hero}</div>
           </div>
         )}
@@ -272,7 +272,7 @@ function MobileShell({ title, heroTop, hero, back, mobileActions, adminQueue, ch
 export function HeroBar({ title, badge }: { title: ReactNode; badge?: ReactNode }) {
   return (
     <div className="flex h-header items-center gap-1">
-      <h1 className="min-w-0 flex-1 truncate font-display text-[1.375rem] font-semibold tracking-[-0.01em]">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate font-display text-xl font-semibold">{title}</h1>
       {badge}
       <Bell tone="onDark" />
       <ThemeToggle tone="onDark" />
@@ -281,17 +281,17 @@ export function HeroBar({ title, badge }: { title: ReactNode; badge?: ReactNode 
   )
 }
 
-/** Bottom tabs: glass bar, a pill that grows behind the active icon, bold label, haptic-like press. */
+/** Bottom tabs: solid bar, a pill behind the active icon, always-visible text labels. */
 export function BottomNav({ adminQueue }: { adminQueue?: number }) {
   const { t } = useTranslation()
   const items = useNavItems(adminQueue)
   return (
-    <nav aria-label={t('nav.main')} className="glass border-t border-border shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.18)]"
+    <nav aria-label={t('nav.main')} className="border-t border-border bg-surface"
       style={{ paddingBottom: 'var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))' }}>
       <div className="mx-auto grid max-w-xl px-1" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((i) => (
           <NavLink key={i.to} to={i.to} end={i.end}
-            className={({ isActive }) => `press relative flex h-nav flex-col items-center justify-center gap-0.5 text-[0.6875rem] leading-tight ${isActive ? 'font-semibold text-primary' : 'font-medium text-text-2'}`}>
+            className={({ isActive }) => `press relative flex h-nav flex-col items-center justify-center gap-0.5 text-sm leading-tight ${isActive ? 'font-semibold text-primary' : 'font-medium text-text-2'}`}>
             {({ isActive }) => (
               <>
                 <span className="relative grid h-7 w-14 place-items-center text-[length:var(--icon-size-md)]">

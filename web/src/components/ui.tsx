@@ -116,7 +116,7 @@ const VARIANT: Record<Variant, string> = {
   whatsapp: 'border border-border bg-surface text-text shadow-xs hover:border-whatsapp/40 hover:bg-surface-2 [&>svg]:text-whatsapp',
 }
 const SIZE: Record<Size, string> = {
-  sm: 'min-h-ctl-sm px-3 text-sm gap-1.5 rounded-sm [&>svg]:size-icon-sm',
+  sm: 'min-h-ctl-sm px-3 text-base gap-1.5 rounded-md [&>svg]:size-icon-sm',
   md: 'min-h-ctl-md px-4 text-base gap-2 rounded-md [&>svg]:size-icon-md',
   lg: 'min-h-ctl-lg px-5 text-base gap-2 rounded-md [&>svg]:size-icon-md',
 }
@@ -189,14 +189,14 @@ export function Chip({ selected, onClick, children, icon, className = '' }: { se
 }
 
 // ---------------------------------------------------------------- headings used inside pages
-export const H = ({ children }: { children: ReactNode }) => <h1 className="font-display text-2xl font-semibold leading-tight tracking-[-0.01em]">{children}</h1>
+export const H = ({ children }: { children: ReactNode }) => <h1 className="font-display text-2xl font-bold leading-tight">{children}</h1>
 export const Sub = ({ children }: { children: ReactNode }) => <p className="mb-section mt-1 text-text-2">{children}</p>
 
 export function SectionTitle({ title, sub, right, className = '' }: { title: ReactNode; sub?: ReactNode; right?: ReactNode; className?: string }) {
   return (
     <div className={`flex items-end justify-between gap-3 ${className}`}>
       <div className="min-w-0">
-        <h2 className="font-display text-lg font-semibold tracking-[-0.005em]">{title}</h2>
+        <h2 className="font-display text-xl font-bold">{title}</h2>
         {sub && <p className="text-sm text-text-2">{sub}</p>}
       </div>
       {right}
@@ -230,9 +230,9 @@ export function EmptyState({ icon = Icon.inbox, art, title, body, action, compac
   return (
     <div className={`anim-rise flex flex-col items-center rounded-lg border border-border bg-surface text-center shadow-sm ${compact ? 'px-4 py-6' : 'px-6 py-9 lg:py-11'}`}>
       {art
-        ? <div className={compact ? 'w-28' : 'w-40 lg:w-44'} aria-hidden>{art}</div>
+        ? <div className={compact ? 'w-24' : 'w-32'} aria-hidden>{art}</div>
         : <span className="icon-tile size-12 bg-primary-soft text-[length:var(--icon-size-lg)] text-primary">{icon}</span>}
-      <p className="mt-3 font-display text-lg font-semibold">{title}</p>
+      <p className="mt-3 font-display text-xl font-bold">{title}</p>
       {body && <p className="mt-1 max-w-sm text-text-2">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -256,7 +256,7 @@ export function Note({ children, tone = 'info', icon }: { children: ReactNode; t
   const look = { info: 'bg-primary-soft text-text', warn: 'bg-warning-soft text-warning', error: 'bg-error-soft text-error', success: 'bg-success-soft text-success' }[tone]
   const ic = icon ?? (tone === 'error' || tone === 'warn' ? Icon.alert : tone === 'success' ? Icon.check : Icon.info)
   return (
-    <p role={tone === 'error' ? 'alert' : undefined} className={`flex items-start gap-2.5 rounded-md px-3.5 py-2.5 text-sm ring-1 ring-inset ring-current/10 ${look}`}>
+    <p role={tone === 'error' ? 'alert' : undefined} className={`flex items-start gap-2.5 rounded-md px-3.5 py-3 text-base ring-1 ring-inset ring-current/15 ${look}`}>
       <span className="mt-[0.2em] shrink-0">{ic}</span>
       <span className="min-w-0">{children}</span>
     </p>
@@ -301,13 +301,13 @@ export function Dialog({ open, onClose, title, children, footer, size = 'md', si
   if (!open) return null
   // rendered on <body>, so no sticky header / sidebar (their own stacking layer) can sit above the dimmed backdrop
   return createPortal(
-    <div className={`anim-fade fixed inset-0 z-[70] flex items-end justify-center bg-[rgb(4_14_17/0.55)] backdrop-blur-[2px] ${side ? 'md:items-center md:p-6 lg:items-stretch lg:justify-end lg:p-0' : 'md:items-center md:p-6'}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={`anim-fade fixed inset-0 z-[70] flex items-end justify-center overlay ${side ? 'md:items-center md:p-6 lg:items-stretch lg:justify-end lg:p-0' : 'md:items-center md:p-6'}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby={titleId}
-        className={`anim-sheet flex max-h-[92dvh] w-full flex-col rounded-t-2xl border border-border bg-surface-3 shadow-lg md:rounded-xl ${size === 'lg' ? 'md:max-w-2xl' : 'md:max-w-md'} ${side ? 'lg:h-dvh lg:max-h-none lg:max-w-[26rem] lg:rounded-none lg:rounded-l-2xl lg:border-y-0 lg:border-r-0' : ''}`}>
+        className={`anim-sheet flex max-h-[92dvh] w-full flex-col rounded-t-xl border border-border bg-surface-3 shadow-lg md:rounded-lg ${size === 'lg' ? 'md:max-w-2xl' : 'md:max-w-md'} ${side ? 'lg:h-dvh lg:max-h-none lg:max-w-[26rem] lg:rounded-none lg:rounded-l-2xl lg:border-y-0 lg:border-r-0' : ''}`}>
         <div className="flex items-start gap-2 px-5 pb-2 pt-3 md:pt-5">
           <div className="min-w-0 flex-1">
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border md:hidden" aria-hidden />
-            <h2 id={titleId} className="font-display text-xl font-semibold tracking-[-0.01em]">{title}</h2>
+            <h2 id={titleId} className="font-display text-xl font-bold">{title}</h2>
           </div>
           <IconButton label={t('close')} onClick={onClose} className="-mr-2 hidden md:grid">{Icon.close}</IconButton>
         </div>
@@ -344,7 +344,7 @@ export function TopBar({ title, back = true, right }: { title: string; back?: bo
   const nav = useNavigate()
   const { t } = useTranslation()
   return (
-    <header className="glass sticky top-0 z-20 border-b border-border" style={{ paddingTop: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))' }}>
+    <header className="sticky top-0 z-20 border-b border-border bg-surface" style={{ paddingTop: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))' }}>
       <div className="mx-auto flex h-header max-w-3xl items-center gap-1 px-2 md:px-4">
         {back ? <IconButton label={t('back')} onClick={() => nav(-1)}>{Icon.back}</IconButton> : <span className="w-2" />}
         <h1 className="min-w-0 flex-1 truncate font-display text-lg font-semibold">{title}</h1>
@@ -392,7 +392,7 @@ export function scrollToTop() {
 /** Main button bar pinned under the content (sign-in steps, wizards): stays above the keyboard. */
 export function FooterBar({ children }: { children: ReactNode }) {
   return (
-    <div className="border-t border-border bg-bg/95 px-4 pt-3 backdrop-blur" style={{ paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 12px)' }}>
+    <div className="border-t border-border bg-surface px-4 pt-3" style={{ paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 12px)' }}>
       <div className="mx-auto max-w-xl">{children}</div>
     </div>
   )
@@ -432,7 +432,7 @@ export function Segmented<K extends string>({ value, onChange, options, label }:
     <div role="radiogroup" aria-label={label} className="inline-flex w-full rounded-md bg-surface-2 p-1 ring-1 ring-inset ring-border sm:w-auto">
       {options.map((o) => (
         <button key={o.key} type="button" role="radio" aria-checked={value === o.key} onClick={() => onChange(o.key)}
-          className={`press min-h-ctl-sm flex-1 rounded-sm px-3 py-1 text-sm font-medium leading-tight sm:flex-none sm:px-4 ${value === o.key ? 'bg-surface-3 font-semibold text-primary shadow-md' : 'text-text-2 hover:text-text'}`}>
+          className={`press min-h-ctl-sm flex-1 rounded-sm px-3 py-1 text-sm font-medium leading-tight sm:flex-none sm:px-4 ${value === o.key ? 'bg-surface-3 font-semibold text-primary shadow-sm ring-1 ring-inset ring-border' : 'text-text-2 hover:text-text'}`}>
           {o.label}
         </button>
       ))}
@@ -461,9 +461,10 @@ export function HideableStack({ items, state, className = '' }: { items: { id: s
       {shown.map((i) => (
         <div key={i.id} className="dismiss-wrap relative">
           {i.node}
+          {/* 40 px tap area around a small visible × */}
           <button type="button" onClick={() => state.hide(i.id)} aria-label={t('home.hideCard')} title={t('home.hideCard')}
-            className="dismiss-x absolute -right-1.5 -top-1.5 z-[1] grid size-6 place-items-center rounded-full border border-border bg-surface text-text-2 shadow-sm hover:bg-surface-2 hover:text-text [&>svg]:size-3.5">
-            {Icon.close}
+            className="dismiss-x group absolute -right-3.5 -top-3.5 z-[1] grid size-10 place-items-center">
+            <span className="grid size-6 place-items-center rounded-full border border-border bg-surface text-text-2 group-hover:bg-surface-2 group-hover:text-text [&>svg]:size-3.5">{Icon.close}</span>
           </button>
         </div>
       ))}
@@ -478,7 +479,7 @@ export function HiddenChip({ state }: { state: ReturnType<typeof useHidden> }) {
   if (!n) return null
   return (
     <button type="button" onClick={state.show} aria-label={t('home.hiddenN', { n })} title={t('home.hiddenN', { n })}
-      className="press inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-surface-2 px-2 text-xs font-semibold text-text-2 ring-1 ring-inset ring-border hover:text-text [&>svg]:size-3.5">
+      className="press inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 text-sm font-semibold text-text-2 ring-1 ring-inset ring-border hover:text-text [&>svg]:size-3.5">
       {Icon.eye}{n}
     </button>
   )

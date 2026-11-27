@@ -1,6 +1,9 @@
 import * as A from '../assets/illustrations'
 import { VehicleArt } from '../components/form'
-import { Badge, Button, Card, Chip, Icon } from '../components/ui'
+import { Icon3D, type Icon3DName } from '../components/icon3d'
+import { Badge, Button, Card, CardSkeletons, Chip, EmptyState, ErrorState, Icon, Note } from '../components/ui'
+
+const ICONS_3D: Icon3DName[] = ['truck', 'trailer', 'bus', 'car', 'tractor', 'pickup', 'auto', 'driver', 'phone', 'pin', 'bell', 'idcard', 'doc', 'check', 'wrench', 'package', 'gear', 'chart', 'handshake', 'star', 'gift', 'megaphone', 'lock']
 
 /** Dev only (/dev/gallery): every illustration, vehicle and primitive, for visual checks in both themes. */
 export default function DevGallery() {
@@ -21,7 +24,25 @@ export default function DevGallery() {
         <Badge tone="success" icon={Icon.verified}>Verified</Badge><Badge tone="warning">Pending</Badge><Badge>Neutral</Badge>
         <span className="live-dot" />
       </div>
-      <div className="surface-hero mt-6 rounded-xl p-6"><div className="max-w-md"><A.HeroRoadArt /></div></div>
+      <h2 className="mt-8 font-display text-xl font-bold">3D icons (Icon3D)</h2>
+      <div className="mt-3 flex flex-wrap gap-3">
+        {ICONS_3D.map((n) => <Card key={n} className="w-24 text-center"><Icon3D name={n} size="lg" className="mx-auto" /><p className="mt-1 text-xs text-text-2">{n}</p></Card>)}
+      </div>
+      <div className="mt-3 flex items-end gap-4">{(['xs', 'sm', 'md', 'lg'] as const).map((s) => <span key={s} className="text-center text-xs text-text-2"><Icon3D name="truck" size={s} /><br />{s}</span>)}</div>
+      <h2 className="mt-8 font-display text-xl font-bold">Surfaces</h2>
+      <div className="surface-hero mt-3 rounded-lg p-6"><p className="font-display text-2xl font-bold">surface-hero</p><p className="opacity-90">solid header colour, white text</p></div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <Card><p className="font-semibold">Card</p><p className="text-sm text-text-2">border + hairline shadow</p></Card>
+        <Card interactive><p className="font-semibold">Card interactive</p><p className="text-sm text-text-2">border darkens on hover</p></Card>
+        <div className="rounded-lg bg-surface-2 p-card"><p className="font-semibold">surface-2</p><p className="text-sm text-text-2">sunken area</p></div>
+      </div>
+      <h2 className="mt-8 font-display text-xl font-bold">States</h2>
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <EmptyState art={<A.SearchArt />} title="Empty" body="Nothing here yet" action={<Button variant="outline">Action</Button>} />
+        <ErrorState onRetry={() => {}} />
+        <div className="grid gap-2"><Note tone="success" icon={Icon.check}>Success note</Note><Note tone="error" icon={Icon.alert}>Error note</Note><Note tone="info" icon={Icon.info}>Info note</Note></div>
+        <CardSkeletons count={1} height="h-32" />
+      </div>
     </div>
   )
 }

@@ -13,8 +13,6 @@ import { isNative } from './lib/platform'
 import { initTracking } from './lib/track'
 import { registerSW } from 'virtual:pwa-register'
 // fonts are bundled (the APK works offline): Anek for headings, Mukta for text — both cover Hindi + English
-import '@fontsource-variable/anek-latin/wght.css'
-import '@fontsource-variable/anek-devanagari/wght.css'
 import '@fontsource/mukta/400.css'
 import '@fontsource/mukta/500.css'
 import '@fontsource/mukta/600.css'

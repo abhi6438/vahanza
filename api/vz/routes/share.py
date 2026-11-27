@@ -27,7 +27,7 @@ def _tenant(request: Request) -> str:
 
 def _brand(db, tenant: str) -> str:
     row = db.execute("select name from public.tenants where id = %s", (tenant,)).fetchone()
-    return (row or {}).get("name") or "Vahanza"
+    return (row or {}).get("name") or "VahanAdda"
 
 
 def _base(request: Request) -> str:

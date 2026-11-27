@@ -89,9 +89,10 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
+  /* One family, bundled locally (no Google Fonts request): Mukta has Latin + Devanagari drawn together.
+     Headings use the same family in a heavier weight — fewer font files, faster on budget phones. */
   --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
-  /* headings: Anek — a modern Indian type family, Latin and Devanagari drawn as one */
-  --font-display: "Anek Latin Variable", "Anek Devanagari Variable", "Mukta", system-ui, sans-serif;
+  --font-display: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
 
   /* Type scale: the sizes live in the density tokens below (--fs-*), so every text-* class follows the
      device: comfortable on phones, a little denser on desktop, never bigger on huge screens. */
@@ -134,9 +135,6 @@
   --radius-xl: calc(1.5rem * var(--rk));
   --radius-2xl: calc(1.75rem * var(--rk));
 
-  /* two elevation levels only */
-  --shadow-sm: 0 1px 2px rgb(16 40 45 / 0.06), 0 1px 1px rgb(16 40 45 / 0.04);
-  --shadow-md: 0 8px 24px -6px rgb(16 40 45 / 0.16), 0 2px 6px rgb(16 40 45 / 0.06);
 }
 
 /*
@@ -149,18 +147,20 @@
  * Font sizes use clamp() so they glide between widths instead of jumping.
  */
 :root {
-  --fs-xs: 0.75rem;                                              /* 12  captions, badges */
-  --fs-sm: 0.875rem;                                             /* 14  secondary text, chips, labels */
-  --fs-md: 1rem;                                                 /* 16  body */
-  --fs-lg: clamp(1.0625rem, 1.02rem + 0.2vw, 1.125rem);          /* 17–18 card titles */
-  --fs-xl: clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);            /* 18–20 section titles */
-  --fs-2xl: clamp(1.3125rem, 1.2rem + 0.5vw, 1.5rem);            /* 21–24 page titles */
-  --fs-3xl: clamp(1.5rem, 1.35rem + 0.7vw, 1.75rem);             /* 24–28 hero titles */
+  /* Hindi-first and readable in sunlight: body never below 16 px on a phone / the APK */
+  --fs-xs: 0.8125rem;                                            /* 13  captions, badges */
+  --fs-sm: 0.9375rem;                                            /* 15  secondary text, chips, labels */
+  --fs-md: 1rem;                                                 /* 16  body, buttons */
+  --fs-lg: 1.125rem;                                             /* 18  card titles */
+  --fs-xl: 1.25rem;                                              /* 20  section titles */
+  --fs-2xl: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem);             /* 22–24 page titles */
+  --fs-3xl: clamp(1.5rem, 1.42rem + 0.4vw, 1.625rem);            /* 24–26 hero titles */
 
-  --ch-sm: 2.25rem;   /* 36  secondary / tertiary actions */
-  --ch-md: 2.75rem;   /* 44  default buttons, inputs, icon buttons (touch minimum) */
-  --ch-lg: 3rem;      /* 48  the one main action on a screen */
-  --chip-h: 2.25rem;         /* 36  filters: compact, rows scroll sideways instead of growing */
+  /* touch targets: 48 px minimum on phones, tablets and the APK */
+  --ch-sm: 3rem;      /* 48  secondary / tertiary actions (narrower padding, same touch height) */
+  --ch-md: 3rem;      /* 48  default buttons, inputs, icon buttons */
+  --ch-lg: 3.25rem;   /* 52  the one main action on a screen */
+  --chip-h: 3rem;            /* 48  filters: rows scroll sideways instead of growing */
 
   --icon-size-sm: 1rem;
   --icon-size-md: 1.25rem;
@@ -196,16 +196,18 @@
 /* desktop browser: denser. The Android app (data-native) keeps phone/tablet touch sizes on big screens. */
 @media (min-width: 1024px) {
   :root:not([data-native]) {
-    --fs-sm: 0.8125rem;                                          /* 13 */
+    --fs-xs: 0.75rem;                                            /* 12 */
+    --fs-sm: 0.875rem;                                           /* 14 */
     --fs-md: 0.9375rem;                                          /* 15 */
     --fs-lg: 1.0625rem;                                          /* 17 */
-    --fs-xl: 1.1875rem;                                          /* 19 */
-    --fs-2xl: clamp(1.3125rem, 1.1rem + 0.35vw, 1.5rem);
-    --fs-3xl: clamp(1.5rem, 1.25rem + 0.45vw, 1.75rem);
-    --ch-sm: 2rem;    /* 32 */
-    --ch-md: 2.375rem; /* 38 */
-    --ch-lg: 2.75rem; /* 44 */
-    --chip-h: 2rem;          /* 32 */
+    --fs-xl: 1.25rem;                                            /* 20 */
+    --fs-2xl: 1.5rem;                                            /* 24 */
+    --fs-3xl: 1.625rem;                                          /* 26 */
+    /* mouse + keyboard: a little denser */
+    --ch-sm: 2.25rem;  /* 36 */
+    --ch-md: 2.5rem;   /* 40 */
+    --ch-lg: 2.75rem;  /* 44 */
+    --chip-h: 2.25rem;       /* 36 */
     --icon-size-md: 1.125rem;
     --avatar-size: 2.5rem;
     --card-p: 1rem;
@@ -215,7 +217,7 @@
     --r-l: 1rem;
   }
   /* Devanagari needs a touch more size than Latin at the same px to stay readable */
-  :root:not([data-native]):lang(hi) { --fs-sm: 0.84375rem; --fs-md: 0.96875rem; }
+  :root:not([data-native]):lang(hi) { --fs-sm: 0.90625rem; --fs-md: 1rem; }
 }
 @media (min-width: 1440px) {
   :root:not([data-native]) {
@@ -247,29 +249,31 @@
 
 /* Colours: every --c-* value (brand, surfaces, text, borders, status, hover / soft shades) is written at
    runtime by lib/brand-theme.ts — from the published Admin theme, or the brand JSON by default.
-   Only shadows live here (they depend on light / dark, not on the brand). */
+   Only shadows and the dialog overlay live here (they depend on light / dark, not on the brand).
+   Flat UI: surfaces are separated by borders; shadows are minimal (e1 hairline, e2 hover, e3 dialogs only). */
 :root, .theme-scope {
-  --e0: 0 1px 0 rgb(15 35 40 / 0.04);
-  --e1: 0 1px 2px rgb(15 35 40 / 0.05), 0 1px 1px rgb(15 35 40 / 0.03);
-  --e2: 0 1px 2px rgb(15 35 40 / 0.04), 0 6px 18px -6px rgb(15 35 40 / 0.14);
-  --e3: 0 2px 6px rgb(15 35 40 / 0.06), 0 24px 48px -16px rgb(15 35 40 / 0.28);
-  --glow-action: 0 6px 16px -6px color-mix(in srgb, var(--c-accent) 70%, transparent);
+  --e0: none;
+  --e1: 0 1px 2px rgb(23 43 77 / 0.05);
+  --e2: 0 2px 8px rgb(23 43 77 / 0.08);
+  --e3: 0 12px 32px rgb(23 43 77 / 0.18);
+  --glow-action: none;
+  --overlay: rgb(10 22 42 / 0.6);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-  --e0: 0 1px 0 rgb(0 0 0 / 0.2);
-  --e1: 0 1px 2px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.03);
-  --e2: 0 8px 22px -8px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.04);
-  --e3: 0 24px 56px -12px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.05);
-  --glow-action: 0 6px 18px -6px color-mix(in srgb, var(--c-accent) 45%, transparent);
+  --e0: none;
+  --e1: none;
+  --e2: 0 2px 8px rgb(0 0 0 / 0.35);
+  --e3: 0 12px 32px rgb(0 0 0 / 0.55);
+  --overlay: rgb(2 6 14 / 0.72);
   }
 }
 :root[data-theme="dark"], .theme-scope[data-theme="dark"] {
-  --e0: 0 1px 0 rgb(0 0 0 / 0.2);
-  --e1: 0 1px 2px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.03);
-  --e2: 0 8px 22px -8px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.04);
-  --e3: 0 24px 56px -12px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.05);
-  --glow-action: 0 6px 18px -6px color-mix(in srgb, var(--c-accent) 45%, transparent);
+  --e0: none;
+  --e1: none;
+  --e2: 0 2px 8px rgb(0 0 0 / 0.35);
+  --e3: 0 12px 32px rgb(0 0 0 / 0.55);
+  --overlay: rgb(2 6 14 / 0.72);
 }
 
 
@@ -433,61 +437,31 @@ body {
 @keyframes vz-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .anim-shake { animation: vz-shake 320ms ease-in-out; }
 
-/* ---------------------------------------------------------------- premium surface & motion utilities */
+/* ---------------------------------------------------------------- flat surface & motion utilities */
 @layer components {
-  /* pressed feel on every tappable control */
-  .press { transition: transform 140ms var(--ease-out), box-shadow 180ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease, filter 160ms ease; }
-  .press:active:not(:disabled) { transform: scale(0.97); }
+  /* pressed feel on every tappable control (turned off with reduced motion, see above) */
+  .press { transition: transform 120ms var(--ease-out), background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+  .press:active:not(:disabled) { transform: scale(0.98); }
 
-  /* the ONE main action: saffron with a soft glow */
-  .btn-action {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--c-accent) 88%, #fff 12%) 0%, var(--c-accent) 100%);
-    box-shadow: var(--glow-action), inset 0 1px 0 rgb(255 255 255 / 0.4);
-  }
-  .btn-action:hover:not(:disabled) { filter: brightness(1.03) saturate(1.05); }
-  .btn-primary {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--c-brand) 86%, #fff 14%) 0%, var(--c-brand) 100%);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.16);
-  }
-  .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, color-mix(in srgb, var(--c-primary-hover) 88%, #fff 12%) 0%, var(--c-primary-hover) 100%); }
+  /* buttons: solid fills, no gradients or glow */
+  .btn-action { background: var(--c-accent); }
+  .btn-action:hover:not(:disabled) { background: color-mix(in srgb, var(--c-accent) 90%, #000); }
+  .btn-primary { background: var(--c-brand); }
+  .btn-primary:hover:not(:disabled) { background: var(--c-primary-hover); }
   .btn-primary:active:not(:disabled) { background: var(--c-primary-active); }
-  .btn-success {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--c-call) 86%, #fff 14%) 0%, var(--c-call) 100%);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.18);
-  }
-  .btn-success:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-success { background: var(--c-call); }
+  .btn-success:hover:not(:disabled) { background: color-mix(in srgb, var(--c-call) 88%, #000); }
 
-  /* cards that open something lift a little under the pointer */
-  .card-lift { transition: transform 220ms var(--ease-out), box-shadow 220ms ease, border-color 220ms ease; }
+  /* cards that open something: the border darkens under the pointer (no lift) */
+  .card-lift { transition: border-color 160ms ease, box-shadow 160ms ease; }
   @media (hover: hover) {
-    .card-lift:hover { transform: translateY(-2px); box-shadow: var(--e2); border-color: var(--c-line-strong); }
+    .card-lift:hover { box-shadow: var(--e2); border-color: var(--c-line-strong); }
   }
 
-  /* teal hero surface: header, auth panel, highlight cards. Soft light top-right + faint route lines. */
-  .surface-hero {
-    position: relative;
-    isolation: isolate;
-    color: #fff;
-    background:
-      radial-gradient(110% 130% at 100% 0%, color-mix(in srgb, var(--c-header-alt) 95%, #fff 5%) 0%, transparent 60%),
-      linear-gradient(165deg, var(--c-header) 0%, color-mix(in srgb, var(--c-header) 82%, #000) 100%);
-  }
-  .surface-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.09;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cpath d='M-10 95 C 50 60, 90 110, 150 70 S 230 40, 260 60' fill='none' stroke='white' stroke-width='1.4' stroke-dasharray='6 7'/%3E%3Cpath d='M-10 30 C 40 10, 100 50, 160 22 S 230 0, 260 12' fill='none' stroke='white' stroke-width='1'/%3E%3C/svg%3E");
-    background-size: 240px 120px;
-  }
-
-  /* the part of the teal header that scrolls (under the fixed header bar): continues its colour */
-  .surface-hero-cont {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--c-header) 86%, #000) 0%, color-mix(in srgb, var(--c-header) 78%, #000) 100%);
-  }
-  .surface-hero-cont::after { background-position: 0 -56px; }
+  /* header / highlight surface: one solid brand colour, no gradient, no pattern */
+  .surface-hero { position: relative; isolation: isolate; color: var(--c-on-header); background: var(--c-header); }
+  /* the part of the header that scrolls (under the fixed header bar): same colour */
+  .surface-hero-cont { background: var(--c-header); }
 
   /* "available now" dot with a soft pulse */
   .live-dot { position: relative; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--c-call); flex-shrink: 0; }
@@ -496,8 +470,11 @@ body {
   /* icon tile used in settings rows, stats, feature lists */
   .icon-tile { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: var(--radius-md); }
 
-  /* subtle glass bar (bottom nav, sticky headers) */
-  .glass { background: color-mix(in srgb, var(--c-card) 86%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+  /* bars that stay on screen (top bar, bottom tabs, sticky footers): solid, no blur. Kept for older markup. */
+  .glass { background: var(--c-card); }
+
+  /* dialog / sheet backdrop: a solid dim layer, no blur */
+  .overlay { background: var(--overlay); }
 }
 
 /* ---------------------------------------------------------------- illustration palette (assets/illustrations.tsx) */
@@ -512,9 +489,9 @@ body {
   --ill-line: color-mix(in srgb, var(--c-line) 80%, var(--c-brand) 10%);
   --ill-skin: #c98b62;
   --ill-skin-deep: #a86f4b;
-  --ill-hair: #1f2a2e;
-  --ill-ink: #17292e;
-  --ill-shadow: rgb(15 35 40 / 0.1);
+  --ill-hair: #1c2638;
+  --ill-ink: #1b2a42;
+  --ill-shadow: rgb(23 43 77 / 0.1);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -523,7 +500,7 @@ body {
     --ill-teal-mid: color-mix(in srgb, var(--c-brand) 75%, #ffffff);
     --ill-paper: color-mix(in srgb, var(--c-card) 75%, #ffffff 14%);
     --ill-line: color-mix(in srgb, var(--c-line) 70%, #ffffff 12%);
-    --ill-ink: #22373c;
+    --ill-ink: #24324a;
     --ill-shadow: rgb(0 0 0 / 0.35);
   }
 }
@@ -533,7 +510,7 @@ body {
   --ill-teal-mid: color-mix(in srgb, var(--c-brand) 75%, #ffffff);
   --ill-paper: color-mix(in srgb, var(--c-card) 75%, #ffffff 14%);
   --ill-line: color-mix(in srgb, var(--c-line) 70%, #ffffff 12%);
-  --ill-ink: #22373c;
+  --ill-ink: #24324a;
   --ill-shadow: rgb(0 0 0 / 0.35);
 }
 .i-blob { fill: var(--ill-blob); } .i-t { fill: var(--ill-teal); } .i-td { fill: var(--ill-teal-deep); } .i-tm { fill: var(--ill-teal-mid); }
@@ -547,7 +524,7 @@ body {
 :root[data-native] :where(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; }
 :root[data-native] body { overscroll-behavior-y: none; }
 
-/* admin charts: drivers = brand teal, owners = saffron (same pairing as the illustrations) */
+/* admin charts: drivers = brand blue, owners = saffron (same pairing as the illustrations) */
 :root, .theme-scope { --chart-1: var(--c-brand); --chart-2: var(--c-accent); --chart-grid: var(--c-line); }
 
 /* Rewards: the four trust ticks. Fixed colours (like the WhatsApp green) — they mean the same in every brand.
@@ -555,16 +532,16 @@ body {
 :root, .theme-scope {
   --tick-gray: #6f7a84;   --tick-gray-on: #ffffff;   --tick-gray-soft: color-mix(in srgb, #6f7a84 14%, var(--c-card));
   --tick-blue: #1d6fe0;   --tick-blue-on: #ffffff;   --tick-blue-soft: color-mix(in srgb, #1d6fe0 12%, var(--c-card));
-  --tick-gold: linear-gradient(135deg, #f6d36b, #d49b16 55%, #b8780a); --tick-gold-solid: #c48a0f; --tick-gold-on: #3b2500;
+  --tick-gold: #d49b16; --tick-gold-solid: #c48a0f; --tick-gold-on: #3b2500;
   --tick-gold-soft: color-mix(in srgb, #e3a92a 16%, var(--c-card));
-  --tick-black: linear-gradient(135deg, #3a3a3a, #0b0b0b); --tick-black-solid: #121212; --tick-black-on: #f3c74e;
+  --tick-black: #121212; --tick-black-solid: #121212; --tick-black-on: #f3c74e;
   --tick-black-soft: color-mix(in srgb, #121212 10%, var(--c-card));
-  --premium: linear-gradient(135deg, #ffb547, #f07f13); --premium-on: #3a1d00;
+  --premium: #f29d26; --premium-on: #3a1d00;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --tick-black: linear-gradient(135deg, #1a1a1a, #000); --tick-black-soft: color-mix(in srgb, #f3c74e 10%, var(--c-card)); --tick-blue: #4a8ff0; }
+  :root:not([data-theme="light"]) { --tick-black: #000; --tick-black-soft: color-mix(in srgb, #f3c74e 10%, var(--c-card)); --tick-blue: #4a8ff0; }
 }
-:root[data-theme="dark"], .theme-scope[data-theme="dark"] { --tick-black: linear-gradient(135deg, #1a1a1a, #000); --tick-black-soft: color-mix(in srgb, #f3c74e 10%, var(--c-card)); --tick-blue: #4a8ff0; }
+:root[data-theme="dark"], .theme-scope[data-theme="dark"] { --tick-black: #000; --tick-black-soft: color-mix(in srgb, #f3c74e 10%, var(--c-card)); --tick-blue: #4a8ff0; }
 .tick-fill-gray { background: var(--tick-gray); color: var(--tick-gray-on); }
 .tick-fill-blue { background: var(--tick-blue); color: var(--tick-blue-on); }
 .tick-fill-gold { background: var(--tick-gold); color: var(--tick-gold-on); }

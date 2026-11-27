@@ -1,4 +1,5 @@
 import { canSpeak, MicButton } from './voice'
+import { has3D, Icon3D } from './icon3d'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { VEHICLE_SVG } from '../assets/vehicles'
@@ -19,7 +20,11 @@ export function Label({ children, optional, hint, first }: { children: ReactNode
   )
 }
 
+/** Vehicle picture: the 3D icon where one exists (truck, trailer, bus, car, tractor, pickup, auto),
+ *  otherwise the flat drawing (JCB — Fluent has no excavator). Always shown next to the vehicle's name. */
 export function VehicleArt({ kind, className = 'h-10 w-16' }: { kind: string; className?: string }) {
+  // the 3D picture is square: it takes the box height (at least 24 px so it stays recognisable) and is centred
+  if (has3D(kind)) return <span aria-hidden className={`inline-block min-h-6 min-w-6 shrink-0 ${className}`}><Icon3D name={kind} className="!block !h-full !w-full" /></span>
   return <span aria-hidden className={`inline-block shrink-0 [&>svg]:h-full [&>svg]:w-full ${className}`} dangerouslySetInnerHTML={{ __html: VEHICLE_SVG[kind] || '' }} />
 }
 

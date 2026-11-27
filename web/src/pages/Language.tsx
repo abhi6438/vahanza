@@ -30,9 +30,9 @@ export default function Language() {
               key={o.code}
               aria-pressed={lang === o.code}
               onClick={() => setLang(o.code)}
-              className="card-lift press group flex items-center gap-3.5 rounded-xl border border-border bg-surface p-3.5 text-left shadow-sm aria-pressed:border-primary/70 aria-pressed:bg-primary-soft aria-pressed:shadow-[inset_0_0_0_1px_var(--c-brand)]"
+              className="card-lift press group flex min-h-ctl-lg items-center gap-3.5 rounded-lg border border-border bg-surface p-3.5 text-left shadow-sm aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:shadow-[inset_0_0_0_1px_var(--c-brand)]"
             >
-              <span className="grid size-12 place-items-center rounded-lg bg-[linear-gradient(145deg,var(--c-brand),var(--ill-teal-deep))] font-display text-2xl font-semibold text-white shadow-sm">{o.glyph}</span>
+              <span className="grid size-12 place-items-center rounded-lg bg-primary font-display text-2xl font-semibold text-on-primary">{o.glyph}</span>
               <span className="min-w-0 flex-1">
                 <strong className="block font-display text-lg font-semibold leading-tight">{o.name}</strong>
                 <span className="text-sm text-text-2">{o.sub}</span>

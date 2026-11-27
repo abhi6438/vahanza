@@ -130,7 +130,7 @@ export function HistoryNudge({ s, compact }: { s: HistorySummary | null; compact
   const none = s.count === 0
   return (
     <Link to={none ? '/history/new' : '/history'} onClick={() => track('history_nudge_tap', { count: s.count, confirmed: s.confirmed })}
-      className={`press card-lift flex items-center gap-3 rounded-lg border border-primary/40 bg-[linear-gradient(135deg,var(--c-primary-subtle),var(--c-card)_70%)] shadow-sm ${compact ? 'px-3 py-2.5' : 'p-card'}`}>
+      className={`press card-lift flex items-center gap-3 rounded-lg border border-primary/40 bg-primary-subtle shadow-sm ${compact ? 'px-3 py-2.5' : 'p-card'}`}>
       <span className={`icon-tile shrink-0 bg-primary text-on-primary ${compact ? 'size-9 [&>svg]:size-icon-sm' : 'size-12 [&>svg]:size-icon-lg'}`}>{Icon.history}</span>
       <span className="min-w-0 flex-1">
         <strong className={`block font-semibold leading-snug ${compact ? 'text-[0.9375rem]' : 'font-display text-base'}`}>{none ? t('hist.nudgeTitle') : t('hist.nudgeMore')}</strong>

@@ -1,6 +1,6 @@
 {
-  "appId": "in.vahanza.app",
-  "appName": "Vahanza",
+  "appId": "in.vahanadda.app",
+  "appName": "VahanAdda",
   "webDir": "dist",
   "android": {
     "allowMixedContent": false

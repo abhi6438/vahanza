@@ -60,7 +60,7 @@ export default function Settings() {
             ))}
           </nav>
           <section aria-labelledby="settings-h" className="min-w-0 rounded-lg border border-border bg-surface p-6 shadow-sm xl:p-8">
-            <h2 id="settings-h" className="font-display text-xl font-semibold tracking-[-0.01em]">{t(`settings.cat.${current}`)}</h2>
+            <h2 id="settings-h" className="font-display text-xl font-semibold">{t(`settings.cat.${current}`)}</h2>
             <p className="mb-6 mt-1 text-sm text-text-2">{t(`settings.catSub.${current}`)}</p>
             <div className="max-w-2xl">{body(current)}</div>
           </section>

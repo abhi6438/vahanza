@@ -1,4 +1,8 @@
-# CLAUDE.md — Vahanza
+# CLAUDE.md — VahanAdda
+
+> **Name:** the app's display name is **VahanAdda** (वाहनअड्डा) — shown to users via `brand.name` / `{{brand}}`.
+> The internal brand / tenant id stays **`vahanza`** on purpose (DB `tenant_id`, `X-Brand`, `VITE_BRAND`,
+> `brands/vahanza.json`, `vz` code names). Users never see it, and changing it would break live data.
 
 Read this first. It tells an AI assistant (Claude, Codex, Cursor, Copilot…) or a new teammate what this
 project is, how it is built, and the rules that must not be broken. `README.md` has the long, per-feature
@@ -132,7 +136,16 @@ bash scripts/build-apk.sh                                # → apk/vahanza-<vers
 - **Pages** use `AppShell` (title, `actions`, mobile `heroTop` / `hero`, `back`). Lists use `CardGrid`; Home uses
   `WithRail` (`mobileTop` on phones, right rail on desktop) and `HideableStack` for dismissible suggestion cards.
 - **Use the shared pieces** (`Button size`, `Chip`, `Card`, `Dialog`, `Switch`, `Badge`, `Icon.<name>` from
-  `components/ui.tsx`, `TextField` from `form.tsx`). Icons are Lucide only (WhatsApp is the one custom mark).
+  `components/ui.tsx`, `TextField` from `form.tsx`, `Icon3D` from `components/icon3d.tsx`).
+- **Flat UI** (Nov 2026 redesign): solid surfaces, borders instead of shadows, no glass / blur / gradients /
+  decorative backgrounds (`.surface-hero` is one solid colour). One filled main action per screen (`variant="action"`);
+  other actions use `secondary` / `outline`. Touch targets ≥ 48 px on phone / APK (tokens `--ch-*`, `--chip-h`).
+- **Icons:** Lucide (`Icon.*`) for small UI icons (back, close, chevrons, form fields, nav). `<Icon3D name size>`
+  (Microsoft Fluent Emoji 3D, MIT, `web/src/assets/3d/`, 96 px WebP < 8 KB) for the main visual cues: vehicles,
+  driver, phone, place, bell, ID, done, mechanic, transport, parts, admin stats. Always next to a text label,
+  small (24–48 px), never instead of navigation words. `VehicleArt` shows the 3D vehicle when one exists (JCB keeps
+  the flat drawing). WhatsApp is the one custom mark.
+- **Type:** Mukta for body and headings (bundled, Latin + Devanagari). Body 16 px on phones; headings 20–26 px.
 - **No hard-coded colours.** Use the Tailwind theme names (`bg-primary`, `text-text-2`, `border-border`,
   `bg-action`, `text-success`…); they map to runtime `--c-*` variables set by the Theme Builder. Tick and
   Premium colours: `tick-fill-*`, `tick-chip-*`, `premium-fill` classes in `styles.css`.

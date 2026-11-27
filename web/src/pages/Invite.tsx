@@ -38,7 +38,7 @@ export default function Invite() {
           <div className="surface-hero flex items-center gap-3 px-5 py-5">
             <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 text-sm font-semibold text-white/85 [&>svg]:text-action">{Icon.gift}{t('invite.kicker')}</p>
-            <p className="mt-1 font-display text-2xl font-semibold leading-tight tracking-[-0.01em]">{t(isDriver ? 'invite.headDriver' : 'invite.headOwner', { days: g?.boost_days ?? 7 })}</p>
+            <p className="mt-1 font-display text-2xl font-semibold leading-tight">{t(isDriver ? 'invite.headDriver' : 'invite.headOwner', { days: g?.boost_days ?? 7 })}</p>
             </div>
             <div className="hidden w-28 shrink-0 rounded-xl bg-white/90 p-1 sm:block"><CommunityArt /></div>
           </div>

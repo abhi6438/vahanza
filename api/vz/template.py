@@ -72,7 +72,7 @@ def build(role: str, districts: list[tuple[str, str]] = ()) -> bytes:
     # a band above the vehicle columns would shift rows; use a comment on the first vehicle header instead
     ws.cell(row=1, column=first_vehicle).comment = Comment(
         "जो गाड़ी चलाते / रखते हैं, उसके नीचे \"हाँ\" चुनें। बाकी खाली छोड़ें।\n"
-        "Pick \"हाँ\" under each vehicle they drive / own. Leave the rest empty.", "Vahanza")
+        "Pick \"हाँ\" under each vehicle they drive / own. Leave the rest empty.", "VahanAdda")
 
     last = ROWS + 1
     letter = {kind: get_column_letter(i) for i, (_, _, kind) in enumerate(cols, start=1) if kind != "vehicle"}

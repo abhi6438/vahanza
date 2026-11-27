@@ -87,7 +87,7 @@ function Upload({ onDone }: { onDone: () => void }) {
       const blob = await admin.template(role)
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = role === 'driver' ? 'vahanza-drivers.xlsx' : 'vahanza-owners.xlsx'
+      a.download = role === 'driver' ? 'vahanadda-drivers.xlsx' : 'vahanadda-owners.xlsx'
       a.click()
       window.setTimeout(() => URL.revokeObjectURL(a.href), 1000)
       track('import_template', { role })

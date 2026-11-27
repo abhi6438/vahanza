@@ -276,6 +276,6 @@ def template(role: Literal["driver", "owner"], ctx: dict = Depends(admin_ctx), d
     The city list has every district from the pincode directory when it is loaded (else the curated cities)."""
     from ..template import build
     rows = db.execute("select distinct district, state from public.pincodes where district is not null and state is not null").fetchall() or []
-    name = "vahanza-drivers.xlsx" if role == "driver" else "vahanza-owners.xlsx"
+    name = "vahanadda-drivers.xlsx" if role == "driver" else "vahanadda-owners.xlsx"
     return Response(build(role, [(r["district"], r["state"]) for r in rows]), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})

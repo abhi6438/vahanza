@@ -51,7 +51,7 @@ export function PremiumBadge({ on, className = '' }: { on?: boolean; className?:
 export function PremiumLock({ title, body, from, children }: { title: string; body?: string; from: string; children?: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <div className="rounded-lg border border-action/40 bg-[linear-gradient(135deg,var(--c-accent-soft),var(--c-card)_75%)] p-card">
+    <div className="rounded-lg border border-action/40 bg-action-soft p-card">
       <div className="flex items-start gap-3">
         <span className="premium-fill icon-tile size-10 shrink-0 rounded-full [&>svg]:size-icon-md">{Icon.crown}</span>
         <div className="min-w-0 flex-1">
@@ -137,7 +137,7 @@ export function HomeRewardsCard() {
     const until = s.premium_until ? new Date(s.premium_until).toLocaleDateString(i18n.language === 'en' ? 'en-IN' : 'hi-IN', { day: 'numeric', month: 'short' }) : ''
     return (
       <Link to="/rewards" onClick={() => track('home_premium_tap', { on: true })}
-        className="press flex items-center gap-3 rounded-lg border border-action/50 bg-[linear-gradient(135deg,var(--c-accent-soft),var(--c-card)_75%)] px-3 py-2.5 shadow-sm">
+        className="press flex items-center gap-3 rounded-lg border border-action/50 bg-action-soft px-3 py-2.5 shadow-sm">
         <span className="premium-fill icon-tile size-9 shrink-0 rounded-full [&>svg]:size-icon-sm">{Icon.crown}</span>
         <span className="min-w-0 flex-1">
           <strong className="block text-[0.9375rem] font-semibold leading-snug">{t('rw.home.on', { date: until })}</strong>
@@ -150,7 +150,7 @@ export function HomeRewardsCard() {
   const need = Math.max(0, s.plan_points - s.points)
   const pct = s.plan_points ? Math.min(100, Math.round((s.points / s.plan_points) * 100)) : 0
   return (
-    <div className="rounded-lg border border-action/50 bg-[linear-gradient(135deg,var(--c-accent-soft),var(--c-card)_75%)] px-3 py-2.5 shadow-sm">
+    <div className="rounded-lg border border-action/50 bg-action-soft px-3 py-2.5 shadow-sm">
       <div className="flex items-center gap-3">
         <span className="premium-fill icon-tile size-9 shrink-0 rounded-full [&>svg]:size-icon-sm">{Icon.crown}</span>
         <Link to="/rewards" onClick={() => track('home_premium_tap', { on: false })} className="min-w-0 flex-1">

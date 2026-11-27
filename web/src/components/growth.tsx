@@ -129,7 +129,7 @@ export function GrowthCard({ compact }: { compact?: boolean } = {}) {
       <div className={`grid gap-2 ${isDriver ? 'mt-3 grid-cols-2' : ''}`}>
         {isDriver && <Button variant="outline" icon={Icon.idcard} onClick={() => { setCard(true); track('card_open', { from: 'home' }) }}>{t('card.mine')}</Button>}
         <Link to="/invite" onClick={() => track('invite_open', { from: 'home' })}
-          className="flex min-h-ctl-md items-center justify-center gap-2 whitespace-nowrap rounded-md bg-action px-3 font-semibold text-on-action hover:brightness-95">
+          className="press flex min-h-ctl-md items-center justify-center gap-2 whitespace-nowrap rounded-md border border-primary-border/60 bg-primary-soft px-3 font-semibold text-primary hover:bg-primary-light">
           {Icon.gift}{t('growth.invite')}
         </Link>
       </div>

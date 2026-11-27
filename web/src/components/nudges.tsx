@@ -47,18 +47,18 @@ export function CompleteCard({ role, percent, missing, listable, compact }: { ro
         <span className="font-display text-xl font-semibold text-primary">{percent}%</span>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2 ring-1 ring-inset ring-border" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={t('complete.title', { n: percent })}>
-        <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--c-brand),var(--ill-teal-mid))] transition-[width] duration-700 ease-[var(--ease-out)]" style={{ width: `${percent}%` }} />
+        <div className="h-full rounded-full bg-primary transition-[width] duration-700 ease-[var(--ease-out)]" style={{ width: `${percent}%` }} />
       </div>
       {!compact && <p className="mt-3 text-sm text-text-2">{t(role === 'driver' ? 'complete.whyDriver' : 'complete.whyOwner')}</p>}
       {!listable && role === 'driver' && <div className="mt-3"><Note tone="warn">{t('complete.hiddenDriver')}</Note></div>}
       <ul className="mt-3 flex flex-wrap gap-2">
         {shown.map((m) => (
           <li key={m.key}>
-            <Link to={href(m.step)} className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-sm font-medium hover:bg-surface-2">+ {t(`complete.item.${m.key}`)}</Link>
+            <Link to={href(m.step)} className="inline-flex min-h-10 items-center rounded-full border border-border px-3 text-sm font-medium hover:bg-surface-2">+ {t(`complete.item.${m.key}`)}</Link>
           </li>
         ))}
       </ul>
-      <ButtonLink to={href(first.step)} onClick={() => track('complete_profile_tap', { role, percent })} variant="primary" block className="mt-4">
+      <ButtonLink to={href(first.step)} onClick={() => track('complete_profile_tap', { role, percent })} variant="secondary" block className="mt-4">
         {t('complete.cta')}
       </ButtonLink>
     </section>
@@ -80,7 +80,7 @@ export function PinNudge() {
   }, [])
   if (!show) return null
   return (
-    <div className="anim-rise flex items-start gap-3 rounded-lg border border-primary/25 bg-[linear-gradient(135deg,var(--c-brand-soft),var(--c-card))] p-card shadow-sm">
+    <div className="anim-rise flex items-start gap-3 rounded-lg border border-primary/25 bg-primary-soft p-card shadow-sm">
       <span className="icon-tile size-10 bg-primary text-on-primary shadow-sm">{Icon.lock}</span>
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{t('pin.nudgeTitle')}</p>

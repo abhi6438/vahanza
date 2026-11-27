@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { DriverCard, JobCard } from '../components/cards'
-import { DriverArt, FleetArt, HeroRoadArt, MechanicArt, DiscoverArt, SearchArt } from '../assets/illustrations'
+import { DriverArt, DiscoverArt, SearchArt } from '../assets/illustrations'
+import { Icon3D } from '../components/icon3d'
 import { ShareJobButton } from '../components/growth'
 import { JobItem } from '../components/jobs'
 import { CityPicker } from '../components/places'
@@ -23,7 +24,7 @@ import { track, trackScreen } from '../lib/track'
  *   /start       "what are you looking for?"  work (driver) · drivers (owner) · mechanic (coming soon)
  *   /jobs        jobs, city first            /jobs/:code   one job (WhatsApp share link)
  *   /drivers     drivers, city first (first name + initial only, no photo)
- *   /mechanics   coming soon
+ *   /mechanics, /parts, /transport   coming soon (one shared page)
  * The choice is remembered, so the next visit opens the right list. Names, photos and numbers of
  * owners and phone numbers of anyone are never shown here.
  */
@@ -75,12 +76,12 @@ function PublicFrame({ children }: { children: ReactNode }) {
   const back = loc.pathname !== '/start' ? () => nav('/start') : null
   return (
     <Frame header={
-      <header className="surface-hero shadow-md" style={{ paddingTop: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))' }}>
+      <header className="surface-hero" style={{ paddingTop: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))' }}>
         <div className="mx-auto flex h-header max-w-6xl items-center gap-2 px-4 md:px-6">
           {back && <IconButton tone="onDark" label={t('back')} onClick={back} className="-ml-2">{Icon.back}</IconButton>}
           <Link to="/start" className="flex min-w-0 flex-1 items-center gap-2.5">
             <BrandMark size={34} />
-            <span className="truncate font-display text-xl font-semibold tracking-[-0.01em]">{brand.name}</span>
+            <span className={`${back ? 'hidden min-[420px]:block' : 'hidden min-[360px]:block'} truncate font-display text-xl font-semibold`}>{brand.name}</span>
           </Link>
           <button type="button" onClick={() => void setLang(lang === 'hi' ? 'en' : 'hi')} aria-label={t('settings.language')}
             className="press inline-flex min-h-ctl-sm items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-white/90 ring-1 ring-inset ring-white/20 hover:bg-white/12 [&>svg]:size-icon-sm">{Icon.globe}<span className="hidden sm:inline">{lang === 'hi' ? 'English' : 'हिंदी'}</span><span className="sm:hidden">{lang === 'hi' ? 'EN' : 'हि'}</span></button>
@@ -165,7 +166,9 @@ export default function PublicJobs() {
   const { pathname } = useLocation()
   if (code) return <OneJob code={code} />
   if (pathname === '/drivers') return <DriverList />
-  if (pathname === '/mechanics') return <MechanicSoon />
+  if (pathname === '/mechanics') return <ComingSoon kind="mechanic" />
+  if (pathname === '/parts') return <ComingSoon kind="parts" />
+  if (pathname === '/transport') return <ComingSoon kind="transport" />
   if (pathname === '/start') return <Chooser />
   return <JobList />
 }
@@ -181,40 +184,54 @@ function Chooser() {
     pub.stats().then((s) => setJobs(s.drivers)).catch(() => {})
     pub.driverStats().then((s) => setDrivers(s.drivers)).catch(() => {})
   }, [])
+  const soonBadge = <span className="inline-flex rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">{t('soon')}</span>
   const go = (s: Seeking) => { setSeeking(s); track('seeking_set', { seeking: s }); nav(seekPath(s)) }
   const choices: { key: Seeking; art: ReactNode; title: string; sub: string; foot: ReactNode }[] = [
-    { key: 'job', art: <DriverArt />, title: t('pub.wantWork'), sub: t('pub.wantWorkSub'),
+    { key: 'job', art: <Icon3D name="driver" size="lg" eager />, title: t('pub.wantWork'), sub: t('pub.wantWorkSub'),
       foot: jobs ? <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success"><span className="live-dot" />{t('pub.wantedAll', { n: jobs })}</span> : null },
-    { key: 'driver', art: <FleetArt />, title: t('pub.wantDriver'), sub: t('pub.wantDriverSub'),
+    { key: 'driver', art: <Icon3D name="truck" size="lg" eager />, title: t('pub.wantDriver'), sub: t('pub.wantDriverSub'),
       foot: drivers ? <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success"><span className="live-dot" />{t('pub.driversReady', { n: drivers })}</span> : null },
-    { key: 'mechanic', art: <MechanicArt />, title: t('pub.wantMechanic'), sub: t('pub.wantMechanicSub'),
-      foot: <span className="inline-flex rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">{t('soon')}</span> },
   ]
+  const soon = (['mechanic', 'parts', 'transport'] as const).map((k) => ({ key: k, art: <Icon3D name={SOON[k].icon} size="md" eager />, title: t(`pub.${SOON[k].t}`), sub: t(`pub.${SOON[k].t}Sub`) }))
   return (
     <PublicFrame>
       <ReferralWelcome />
       <div className="mx-auto max-w-xl lg:max-w-5xl">
-        <section className="surface-hero anim-rise overflow-hidden rounded-2xl px-5 py-6 shadow-md lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-6 lg:px-10 lg:py-8">
+        <section className="surface-hero anim-rise rounded-xl px-5 py-5 lg:px-8 lg:py-7">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-xs font-semibold text-white/90 ring-1 ring-inset ring-white/15">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">
               <span className="text-action [&>svg]:size-3.5">{Icon.verified}</span>{t('auth.point.free')}
             </p>
-            <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-0.015em] lg:text-[2.25rem]">{t('pub.startTitle')}</h1>
-            <p className="mt-1.5 max-w-md text-white/80">{t('pub.startSub')}</p>
+            <h1 className="mt-3 font-display text-3xl font-bold leading-tight">{t('pub.startTitle')}</h1>
+            <p className="mt-1 max-w-md opacity-90">{t('pub.startSub')}</p>
           </div>
-          <div className="mt-4 hidden max-w-sm justify-self-end sm:block lg:mt-0 lg:w-full"><HeroRoadArt /></div>
         </section>
-        <div className="mt-5 grid gap-3 lg:mt-6 lg:grid-cols-3 lg:gap-grid">
+        <div className="mt-5 grid gap-3 lg:mt-6 lg:grid-cols-2 lg:gap-grid">
           {choices.map((c, i) => (
             <button key={c.key} type="button" onClick={() => go(c.key)} style={{ animationDelay: `${60 + i * 50}ms` }}
-              className="card-lift press anim-rise group flex w-full items-center gap-4 rounded-xl border border-border bg-surface p-3 pr-4 text-left shadow-sm lg:flex-col lg:items-stretch lg:gap-0 lg:p-0">
-              <span className="w-24 shrink-0 lg:w-auto lg:rounded-t-xl lg:bg-surface-2 lg:px-10 lg:pt-4">{c.art}</span>
-              <span className="min-w-0 flex-1 lg:p-5 lg:pt-4">
-                <strong className="block font-display text-lg font-semibold leading-snug tracking-[-0.005em] lg:text-xl">{c.title}</strong>
+              className="card-lift press anim-rise group flex min-h-24 w-full items-center gap-4 rounded-lg border border-border bg-surface p-card text-left shadow-sm">
+              <span className="icon-tile size-16 rounded-lg bg-primary-soft">{c.art}</span>
+              <span className="min-w-0 flex-1">
+                <strong className="block font-display text-xl font-bold leading-snug">{c.title}</strong>
                 <span className="mt-0.5 block text-sm text-text-2">{c.sub}</span>
                 {c.foot && <span className="mt-2 block">{c.foot}</span>}
               </span>
-              <span className="icon-tile size-9 rounded-full bg-primary-soft text-primary transition-transform group-hover:translate-x-0.5 lg:hidden">{Icon.chevron}</span>
+              <span className="icon-tile size-10 rounded-full bg-primary text-on-primary">{Icon.chevron}</span>
+            </button>
+          ))}
+        </div>
+        {/* coming soon: smaller tiles, same style */}
+        <div className="mt-3 grid gap-3 lg:mt-6 lg:grid-cols-3 lg:gap-grid">
+          {soon.map((c, i) => (
+            <button key={c.key} type="button" onClick={() => go(c.key)} style={{ animationDelay: `${160 + i * 50}ms` }}
+              className="card-lift press anim-rise group flex w-full items-center gap-3 rounded-lg border border-border bg-surface p-card text-left shadow-sm">
+              <span className="icon-tile size-12 rounded-lg bg-surface-2">{c.art}</span>
+              <span className="min-w-0 flex-1">
+                <strong className="block font-display text-lg font-semibold leading-snug">{c.title}</strong>
+                <span className="mt-0.5 block text-sm text-text-2">{c.sub}</span>
+                <span className="mt-1.5 block">{soonBadge}</span>
+              </span>
+              <span className="icon-tile size-9 rounded-full bg-primary-soft text-primary">{Icon.chevron}</span>
             </button>
           ))}
         </div>
@@ -284,20 +301,28 @@ function DriverList() {
   )
 }
 
-/** Mechanic: coming soon. Explains what is coming and lets people join as driver / owner meanwhile. */
-function MechanicSoon() {
+/** The coming-soon choices: picture, i18n prefixes (pub.<t>, pub.<t>Sub on the chooser; pub.<p>Title/Sub/1-3 on the page). */
+const SOON = {
+  mechanic: { icon: 'wrench', t: 'wantMechanic', p: 'mech', screen: 'public_mechanics' },
+  parts: { icon: 'gear', t: 'wantParts', p: 'parts', screen: 'public_parts' },
+  transport: { icon: 'package', t: 'wantTransport', p: 'trans', screen: 'public_transport' },
+} as const
+
+/** Coming soon (mechanic / used parts / transport): explains what is coming and lets people join as driver / owner meanwhile. No forms, nothing saved. */
+function ComingSoon({ kind }: { kind: keyof typeof SOON }) {
   const { t } = useTranslation()
   const nav = useNavigate()
-  useEffect(() => { setSeeking('mechanic'); trackScreen('public_mechanics') }, [])
+  const s = SOON[kind]
+  useEffect(() => { setSeeking(kind); trackScreen(s.screen) }, [kind, s.screen])
   return (
     <PublicFrame>
-      <div className="anim-rise mx-auto max-w-xl rounded-xl border border-border bg-surface p-5 text-center shadow-sm">
-        <div className="mx-auto w-44">{<MechanicArt />}</div>
-        <span className="mt-1 inline-flex rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">{t('soon')}</span>
-        <h1 className="mt-2 font-display text-2xl font-semibold tracking-[-0.01em]">{t('pub.mechTitle')}</h1>
-        <p className="mt-1 text-text-2">{t('pub.mechSub')}</p>
+      <div className="anim-rise mx-auto max-w-xl rounded-lg border border-border bg-surface p-5 text-center shadow-sm">
+        <div className="flex justify-center"><span className="icon-tile size-20 rounded-xl bg-surface-2"><Icon3D name={s.icon} size="lg" eager /></span></div>
+        <span className="mt-3 inline-flex rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">{t('soon')}</span>
+        <h1 className="mt-2 font-display text-2xl font-bold">{t(`pub.${s.p}Title`)}</h1>
+        <p className="mt-1 text-text-2">{t(`pub.${s.p}Sub`)}</p>
         <ul className="mx-auto mt-4 max-w-sm space-y-2 text-left">
-          {[1, 2, 3].map((n) => <li key={n} className="flex items-start gap-2.5"><span className="icon-tile mt-0.5 size-6 rounded-full bg-success-soft text-success [&>svg]:size-3.5">{Icon.check}</span>{t(`pub.mech${n}`)}</li>)}
+          {[1, 2, 3].map((n) => <li key={n} className="flex items-start gap-2.5"><span className="icon-tile mt-0.5 size-6 rounded-full bg-success-soft text-success [&>svg]:size-3.5">{Icon.check}</span>{t(`pub.${s.p}${n}`)}</li>)}
         </ul>
         <div className="mt-5 grid gap-2 sm:grid-cols-2">
           <Button variant="outline" icon={Icon.briefcase} onClick={() => { setSeeking('job'); nav('/jobs') }}>{t('pub.wantWork')}</Button>

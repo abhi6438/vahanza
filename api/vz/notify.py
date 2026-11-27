@@ -48,8 +48,8 @@ TEXT = {
                       "en": ("Still looking for work?", "Tell us in one tap, so owners see the right people.")},
     "history_request": {"hi": ("क्या ये ड्राइवर आपके यहाँ काम करते थे?", "{driver} ने बताया कि उन्होंने आपके यहाँ गाड़ी चलाई। हाँ या ना बताएँ।"),
                         "en": ("Did this driver work for you?", "{driver} says they drove for you. Tell us yes or no.")},
-    "history_answered": {"hi": ("काम के अनुभव पर जवाब आया", "मालिक / Vahanza ने आपके काम के अनुभव का जवाब दिया। देखने के लिए खोलें।"),
-                         "en": ("Your work history was answered", "The owner / Vahanza answered your work history. Open to see.")},
+    "history_answered": {"hi": ("काम के अनुभव पर जवाब आया", "मालिक / VahanAdda ने आपके काम के अनुभव का जवाब दिया। देखने के लिए खोलें।"),
+                         "en": ("Your work history was answered", "The owner / VahanAdda answered your work history. Open to see.")},
     "reward": {"hi": ("आपको इनाम मिला", "नया टिक, प्रीमियम या अंक — खोलकर देखें।"),
                "en": ("You got a reward", "A new tick, Premium or points — open to see.")},
 }

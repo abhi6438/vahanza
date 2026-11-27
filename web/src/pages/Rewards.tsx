@@ -55,9 +55,9 @@ export default function Rewards() {
       {r && (
         <div className="flex flex-col gap-5">
           {/* balance + tick + premium */}
-          <section className="surface-hero overflow-hidden rounded-xl p-card shadow-md">
+          <section className="surface-hero overflow-hidden rounded-xl p-card">
             <p className="flex items-center gap-1.5 text-sm font-semibold text-white/80 [&>svg]:size-icon-sm [&>svg]:text-action">{Icon.coins}{t('rw.yourPoints')}</p>
-            <p className="mt-0.5 font-display text-[2.5rem] font-semibold leading-none tracking-[-0.02em]">{fmt(r.points)}</p>
+            <p className="mt-0.5 font-display text-[2.5rem] font-semibold leading-none">{fmt(r.points)}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {r.tick ? <span className="rounded-full bg-white/95 p-0.5"><TickBadge tick={r.tick} /></span> : <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">{t('rw.noTick')}</span>}
               {r.premium ? <PremiumBadge on /> : null}
@@ -146,7 +146,7 @@ export default function Rewards() {
                 <div key={k} className="rounded-lg border border-dashed border-border bg-surface-2 p-3 text-center">
                   <span className="mx-auto mb-1 grid size-9 place-items-center rounded-full bg-surface text-text-2 [&>svg]:size-icon-sm">{k === 'coupon' ? Icon.gift : k === 'cashback' ? Icon.refresh : Icon.money}</span>
                   <p className="text-sm font-semibold">{t(`rw.soon.${k}`)}</p>
-                  <p className="text-[0.6875rem] text-text-3">{t('rw.comingSoon')}</p>
+                  <p className="text-xs text-text-3">{t('rw.comingSoon')}</p>
                 </div>
               ))}
             </div>
@@ -183,7 +183,7 @@ function InviteCard({ inv, role }: { inv: RewardsData['invite']; role: 'driver' 
   const top = inv.milestones[inv.milestones.length - 1]?.at || 25
   const pct = Math.min(100, Math.round((inv.friends / top) * 100))
   return (
-    <section className="overflow-hidden rounded-xl border border-action/50 bg-[linear-gradient(135deg,var(--c-accent-soft),var(--c-card)_70%)] p-card shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-action/50 bg-action-soft p-card shadow-sm">
       <div className="flex items-start gap-3">
         <span className="premium-fill icon-tile size-12 shrink-0 rounded-full [&>svg]:size-icon-lg">{Icon.gift}</span>
         <div className="min-w-0 flex-1">
@@ -200,7 +200,7 @@ function InviteCard({ inv, role }: { inv: RewardsData['invite']; role: 'driver' 
         <div className="relative mt-2 h-2.5 rounded-full bg-surface-2 ring-1 ring-inset ring-border">
           <div className="premium-fill absolute inset-y-0 left-0 rounded-full" style={{ width: `${pct}%` }} />
           {inv.milestones.map((m) => (
-            <span key={m.at} className={`absolute top-1/2 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[0.625rem] font-bold ring-2 ring-surface ${m.done ? 'premium-fill' : 'bg-surface text-text-2 ring-border'}`}
+            <span key={m.at} className={`absolute top-1/2 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-xs font-bold ring-2 ring-surface ${m.done ? 'premium-fill' : 'bg-surface text-text-2 ring-border'}`}
               style={{ left: `${Math.min(100, (m.at / top) * 100)}%` }}>{m.at}</span>
           ))}
         </div>
@@ -318,7 +318,7 @@ function TickRow({ l, current, role }: { l: RewardsData['ladder'][number]; curre
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 font-semibold leading-snug">
             {t(`tick.name.${l.tick}`)}
-            {isNow && <span className="rounded-full bg-primary px-2 py-0.5 text-[0.6875rem] font-semibold text-on-primary">{t('rw.yours')}</span>}
+            {isNow && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-on-primary">{t('rw.yours')}</span>}
             {have && !isNow && <span className="text-success [&>svg]:size-icon-sm">{Icon.check}</span>}
           </p>
           <p className="text-sm text-text-2">{t(`tick.means.${l.tick}`)}</p>

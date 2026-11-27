@@ -34,7 +34,7 @@ export function Avatar({ url, name, size = 56 }: { url?: string | null; name?: s
   const src = photoSrc(url)
   return (
     <span className="grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-semibold text-primary ring-1 ring-inset ring-primary/15"
-      style={{ width: size, height: size, fontSize: size * 0.4, background: 'linear-gradient(145deg, var(--c-brand-soft), color-mix(in srgb, var(--c-brand-soft) 70%, var(--c-brand) 18%))' }}>
+      style={{ width: size, height: size, fontSize: size * 0.4, background: 'var(--c-brand-soft)' }}>
       {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : initials(name)}
     </span>
   )

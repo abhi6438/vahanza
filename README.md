@@ -39,7 +39,7 @@ A white-label app for vehicle owners and drivers. One codebase serves the web/PW
 ## 1. Supabase setup (one time)
 
 1. Create a project in region **Mumbai (ap-south-1)**.
-2. SQL Editor: run the files in `supabase/migrations/` in order (`0001_init.sql` → `0002_profile_setup.sql` → `0003_test_accounts.sql` → `0004_admin.sql` → `0005_trust.sql` → `0006_notifications.sql` → `0007_imports.sql` → `0008_growth.sql` → `0009_trust.sql` → `0010_mpin.sql` → `0011_search.sql` → `0012_theme.sql` → `0013_work_history.sql` → `0014_history_owner_dates.sql` → `0015_rewards.sql`).
+2. SQL Editor: run the files in `supabase/migrations/` in order (`0001_init.sql` → `0002_profile_setup.sql` → `0003_test_accounts.sql` → `0004_admin.sql` → `0005_trust.sql` → `0006_notifications.sql` → `0007_imports.sql` → `0008_growth.sql` → `0009_trust.sql` → `0010_mpin.sql` → `0011_search.sql` → `0012_theme.sql` → `0013_work_history.sql` → `0014_history_owner_dates.sql` → `0015_rewards.sql` → `0016_brand_name_vahanadda.sql`).
 3. Auth → Providers → **Phone**: enable it. You can pick any SMS provider here because the hook below replaces it.
 4. Auth → Hooks → **Send SMS hook** → HTTPS:
    `https://<your-domain>/api/v1/hooks/send-sms`. Generate the secret and copy it into `SEND_SMS_HOOK_SECRET` (format `v1,whsec_...`).
@@ -266,14 +266,15 @@ All sizes come from CSS variables in `web/src/styles.css`, so fixing a size once
 - Density: phone (touch-friendly) → tablet (≥768, more room) → computer (≥1024, smaller text and controls, web only; the APK keeps phone sizes via `data-native`) → large screens (≥1440 / ≥1600) get wider content and more columns, never bigger buttons.
 - Use the shared pieces (`Button size="sm|md|lg"`, `Chip`, `Card`, `TextField`, `AppShell`, `CardGrid`) instead of writing heights by hand.
 
-## Look and feel (premium design system)
+## Look and feel (flat design system, Nov 2026)
 
-- **Fonts** (bundled, work offline in the APK): Anek (Latin + Devanagari) for headings, Mukta for text.
-- **Colours**: brand JSON (`brands/<id>.json`) gives teal, saffron, surfaces and text for light and dark; `styles.css` derives raised surfaces, borders, three shadow levels (`shadow-sm/md/lg`) and the illustration palette (`--ill-*`).
-- **Icons**: one family, [Lucide](https://lucide.dev) (`lucide-react`), used through `Icon.<name>` in `components/ui.tsx`. WhatsApp is the only brand mark drawn by hand.
-- **Illustrations**: `web/src/assets/illustrations.tsx` (discover, driver, fleet, mechanic, verify, bell, search, offline, success, community, lock, hero road) and redrawn vehicles in `assets/vehicles.ts`. All colours are CSS variables, so they follow dark mode and a white-label brand. Dev only: `/dev/gallery` shows every picture and primitive.
-- **Motion**: `press` (tap scale), `card-lift` (hover), `anim-rise / anim-sheet / anim-pop / anim-check`, `live-dot` (available now), sliding bottom-nav pill. All switched off for "reduce motion".
-- **Surfaces**: `surface-hero` (teal header / hero panels with soft light and route lines), `glass` (sticky bars), `icon-tile`.
+- **Style**: flat UI — solid surfaces, thin borders, minimal shadows (`shadow-sm` hairline, `shadow-md` hover, `shadow-lg` dialogs only). No glass, blur, gradients or decorative backgrounds. Dialog backdrop = solid dim `.overlay`. One filled main action per screen.
+- **Fonts** (bundled, work offline in the APK): Mukta (Latin + Devanagari) for text and headings. Body 16 px on phones, headings 20–26 px, buttons 16 px semibold.
+- **Colours**: `brands/<id>.json` — light: primary `#1769D2`, call/secondary `#16834A`, accent `#F29D26`, text `#172B4D`, background `#F3F5F8`, card `#FFFFFF`, border `#E1E6ED`, error `#D93025`; dark: deep navy (`#0D1626` background, `#152033` cards). `lib/brand-theme.ts` derives every other shade; all text/background pairs pass WCAG AA in both modes. The admin Theme Builder still works (its "Blue" preset = these defaults).
+- **Icons**: [Lucide](https://lucide.dev) through `Icon.<name>` for small UI icons. **3D icons**: `<Icon3D name size>` (`components/icon3d.tsx`) — Microsoft Fluent Emoji 3D (MIT, `web/src/assets/3d/LICENSE.md`), 96 px WebP under 8 KB, lazy-loaded, always with a text label. Vehicles use them through `VehicleArt` (JCB keeps the flat drawing).
+- **Illustrations**: `web/src/assets/illustrations.tsx` (empty / error states) and `assets/vehicles.ts`. Colours are CSS variables, so they follow dark mode and a white-label brand. Dev only: `/dev/gallery` shows every picture, 3D icon, surface, state and primitive.
+- **Motion**: `press` (tap scale), `card-lift` (border on hover), `anim-rise / anim-sheet / anim-pop / anim-check`, `live-dot`. All off for "reduce motion".
+- **Surfaces**: `surface-hero` (header / highlight panels: one solid colour), `icon-tile`.
 
 ## 6. New brand (white label)
 

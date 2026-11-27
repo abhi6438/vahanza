@@ -37,13 +37,12 @@ export default function Profile() {
 
   const identity = (
     <Card pad={false} className="overflow-hidden">
-      <div className="surface-hero h-20" aria-hidden />
-      <div className="-mt-10 flex flex-col items-center px-card pb-card text-center lg:items-start lg:text-left">
+      <div className="flex flex-col items-center px-card pb-card pt-5 text-center lg:items-start lg:text-left">
         <span className="relative rounded-full ring-4 ring-surface">
           <Avatar url={profile.photo_url} name={profile.name} size={80} />
           <TickDot tick={tick} size={24} className="absolute bottom-0.5 right-0.5" />
         </span>
-        <p className="mt-2 max-w-full truncate font-display text-xl font-semibold tracking-[-0.01em]">{profile.name}</p>
+        <p className="mt-2 max-w-full truncate font-display text-xl font-bold">{profile.name}</p>
         <p className="text-sm text-text-2">{isDriver ? t('role.driver') : profile.business_name || t('role.owner')}</p>
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
           <TickBadge tick={tick} />

@@ -61,15 +61,15 @@ export default function History() {
       {items && sum && (
         <>
           {/* why it matters */}
-          <section className="surface-hero mb-4 overflow-hidden rounded-xl p-card shadow-md">
+          <section className="surface-hero mb-4 overflow-hidden rounded-xl p-card">
             <div className="flex items-center gap-4">
               <div className="min-w-0 flex-1">
                 <p className="font-display text-lg font-semibold leading-snug">{t('hist.heroTitle')}</p>
                 <p className="mt-1 text-sm text-white/80">{t('hist.heroBody')}</p>
               </div>
               <div className="grid shrink-0 grid-cols-2 gap-2 text-center">
-                <div className="rounded-md bg-white/10 px-3 py-2 ring-1 ring-inset ring-white/15"><p className="font-display text-2xl font-semibold">{sum.confirmed}</p><p className="text-[0.7rem] text-white/75">{t('hist.statConfirmed')}</p></div>
-                <div className="rounded-md bg-white/10 px-3 py-2 ring-1 ring-inset ring-white/15"><p className="font-display text-2xl font-semibold">{sum.confirmed_years >= 1 || !sum.confirmed ? sum.confirmed_years : Math.max(1, Math.round(sum.confirmed_years * 12))}</p><p className="text-[0.7rem] text-white/75">{t(sum.confirmed_years >= 1 || !sum.confirmed ? 'hist.statYears' : 'hist.statMonths')}</p></div>
+                <div className="rounded-md bg-white/10 px-3 py-2 ring-1 ring-inset ring-white/15"><p className="font-display text-2xl font-semibold">{sum.confirmed}</p><p className="text-xs text-white/75">{t('hist.statConfirmed')}</p></div>
+                <div className="rounded-md bg-white/10 px-3 py-2 ring-1 ring-inset ring-white/15"><p className="font-display text-2xl font-semibold">{sum.confirmed_years >= 1 || !sum.confirmed ? sum.confirmed_years : Math.max(1, Math.round(sum.confirmed_years * 12))}</p><p className="text-xs text-white/75">{t(sum.confirmed_years >= 1 || !sum.confirmed ? 'hist.statYears' : 'hist.statMonths')}</p></div>
               </div>
             </div>
           </section>

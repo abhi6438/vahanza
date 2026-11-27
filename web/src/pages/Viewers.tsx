@@ -33,7 +33,7 @@ export default function Viewers() {
       {!data && !error && <Skeleton className="h-48" />}
       {data && (
         <div className="flex flex-col gap-4">
-          <section className="surface-hero rounded-xl p-card shadow-md">
+          <section className="surface-hero rounded-xl p-card">
             <p className="font-display text-[2.25rem] font-semibold leading-none">{data.n}</p>
             <p className="mt-1 text-white/85">{t(post ? 'rw.viewers.postCount' : 'rw.viewers.count', { week: data.week ?? 0 })}</p>
           </section>

@@ -69,7 +69,7 @@ export function Bell({ tone = 'plain' }: { tone?: 'plain' | 'onDark' }) {
 
 export function CountDot({ n, ring = 'ring-surface', className = 'absolute right-1 top-1' }: { n: number; ring?: string; className?: string }) {
   return (
-    <span className={`anim-check grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-action px-1 text-[0.625rem] font-semibold leading-none text-on-action ring-2 ${ring} ${className}`}>
+    <span className={`anim-check grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-action px-1 text-xs font-semibold leading-none text-on-action ring-2 ${ring} ${className}`}>
       {n > 9 ? '9+' : n}
     </span>
   )

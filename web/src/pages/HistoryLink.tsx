@@ -45,7 +45,7 @@ export default function HistoryLink() {
   }
 
   const header = (
-    <header className="surface-hero shadow-md" style={{ paddingTop: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))' }}>
+    <header className="surface-hero" style={{ paddingTop: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))' }}>
       <div className="mx-auto flex h-header max-w-xl items-center gap-2.5 px-4">
         <BrandMark size={32} />
         <span className="flex-1 font-display text-xl font-semibold">{brand.name}</span>
@@ -95,7 +95,7 @@ export default function HistoryLink() {
           </div>
         )}
         {(done || state === 'answered') && (
-          <section className="surface-hero mt-5 rounded-xl p-card shadow-md">
+          <section className="surface-hero mt-5 rounded-xl p-card">
             <p className="font-display text-lg font-semibold">{t('hist.link.ctaTitle')}</p>
             <p className="mt-1 text-white/80">{t('hist.link.ctaBody')}</p>
             <ButtonLink to="/drivers" variant="action" size="lg" block className="mt-3" icon={Icon.users} onClick={() => { setSeeking('driver'); track('history_link_cta') }}>{t('hist.link.findDrivers')}</ButtonLink>

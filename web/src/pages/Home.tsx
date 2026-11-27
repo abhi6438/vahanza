@@ -174,7 +174,7 @@ function OwnerHome() {
               <p className="mt-1 text-sm text-text-2">{t('home.postsCardSub')}</p>
               <div className="mt-3 flex gap-2">
                 <ButtonLink to="/posts" variant="outline" className="flex-1">{t('tabs.posts')}</ButtonLink>
-                <ButtonLink to={postTo} onClick={onPost} variant="primary" className="flex-1" icon={Icon.plus}>{t('post.new')}</ButtonLink>
+                <ButtonLink to={postTo} onClick={onPost} variant="secondary" className="flex-1" icon={Icon.plus}>{t('post.new')}</ButtonLink>
               </div>
             </Card>
             <SafetyTips />
@@ -211,7 +211,7 @@ function AvailabilitySwitch({ onDark }: { onDark?: boolean }) {
   // phone header: one slim line — dot + "available" + a small switch (the long explanation is on the toast / profile)
   if (onDark) return (
     <button type="button" role="switch" aria-checked={available} disabled={busy} onClick={() => void toggle(!available)}
-      className="press flex h-11 w-full items-center gap-2.5 rounded-lg bg-white/10 px-3 text-left text-white ring-1 ring-inset ring-white/15 backdrop-blur-sm disabled:opacity-70">
+      className="press flex h-11 w-full items-center gap-2.5 rounded-lg bg-white/10 px-3 text-left text-white ring-1 ring-inset ring-white/25 disabled:opacity-70">
       {available ? <span className="live-dot" /> : <span className="size-2.5 rounded-full bg-white/40" />}
       <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">{available ? t('home.available') : t('home.notAvailable')}</span>
       <span className="shrink-0 text-xs text-white/70 max-[359px]:hidden">{available ? t('home.availableShort') : t('home.notAvailableShort')}</span>
@@ -220,7 +220,7 @@ function AvailabilitySwitch({ onDark }: { onDark?: boolean }) {
       </span>
     </button>
   )
-  return <Card className={available ? 'border-success/40 bg-[linear-gradient(135deg,var(--c-success-soft),var(--c-card)_70%)]' : ''}>{sw}</Card>
+  return <Card className={available ? 'border-success/40 bg-success-soft' : ''}>{sw}</Card>
 }
 
 function DriverHome() {

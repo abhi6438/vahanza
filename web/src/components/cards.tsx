@@ -43,13 +43,13 @@ const Fact = ({ icon, children }: { icon: ReactNode; children: ReactNode }) => (
 function Money({ prefix, amount, negotiable }: { prefix: string; amount: number; negotiable?: boolean }) {
   const { t } = useTranslation()
   return (
-    <div className="mt-3 flex items-center justify-between gap-2 rounded-md bg-[linear-gradient(135deg,var(--c-accent-soft),color-mix(in_srgb,var(--c-accent-soft)_40%,var(--c-card)))] px-3 py-2.5 ring-1 ring-inset ring-action/15">
+    <div className="mt-3 flex items-center justify-between gap-2 rounded-md bg-action-soft px-3 py-2.5 ring-1 ring-inset ring-action/15">
       <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
         <span className="text-xs font-medium uppercase tracking-wide text-warning">{prefix}</span>
-        <span className="font-display text-[1.375rem] font-semibold leading-none tracking-[-0.01em] text-text">{rupees(amount)}</span>
+        <span className="font-display text-2xl font-bold leading-none text-text">{rupees(amount)}</span>
         <span className="text-xs text-text-2">{t('card.perMonthSavings')}</span>
       </p>
-      {negotiable && <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-[0.6875rem] font-semibold text-success ring-1 ring-inset ring-success/25">{t('card.negotiable')}</span>}
+      {negotiable && <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-success ring-1 ring-inset ring-success/25">{t('card.negotiable')}</span>}
     </div>
   )
 }
@@ -66,7 +66,7 @@ function CardHead({ photo, name, meta, verified, tick, premium, rating, extra, m
         <TickDot tick={tk} className="absolute -bottom-0.5 -right-0.5" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-display text-[1.0625rem] font-semibold leading-snug tracking-[-0.005em]">{name}</p>
+        <p className="truncate font-display text-lg font-bold leading-snug">{name}</p>
         {status && <div className="mt-0.5">{status}</div>}
         <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">{meta}</div>
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -87,7 +87,7 @@ function CardHead({ photo, name, meta, verified, tick, premium, rating, extra, m
 function FactLine({ items, className = '' }: { items: ReactNode[]; className?: string }) {
   const xs = items.filter(Boolean)
   return (
-    <p className={`flex min-w-0 items-center gap-x-1.5 overflow-hidden whitespace-nowrap text-[0.8125rem] text-text-2 [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] ${className}`}>
+    <p className={`flex min-w-0 items-center gap-x-1.5 overflow-hidden whitespace-nowrap text-sm text-text-2 [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] ${className}`}>
       {xs.map((x, i) => <span key={i} className="inline-flex shrink-0 items-center gap-1 [&>svg]:size-3.5">{i > 0 && <span aria-hidden className="text-text-3">·</span>}{x}</span>)}
     </p>
   )
@@ -107,7 +107,7 @@ function CompactHead({ photo, name, verified, tick, premium, facts, menu, status
       </span>
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-display text-base font-semibold leading-snug">{name}</span>
+          <span className="truncate font-display text-lg font-bold leading-snug">{name}</span>
           {premium && <span className="premium-fill grid size-5 shrink-0 place-items-center rounded-full [&>svg]:size-3" title={t('rw.premium')} aria-label={t('rw.premium')}>{Icon.crown}</span>}
           {status && <span className="ml-auto shrink-0">{status}</span>}
         </p>
@@ -128,10 +128,10 @@ function WhatAndMoney({ left, label: moneyLabel, amount, negotiable }: { left: R
     <div className="mt-2.5 flex items-stretch overflow-hidden rounded-md ring-1 ring-inset ring-border">
       <div className="flex min-w-0 flex-1 items-center gap-2 bg-surface-2 px-2.5 py-2">{left}</div>
       {amount != null && (
-        <div className="flex shrink-0 flex-col items-end justify-center bg-[linear-gradient(135deg,var(--c-accent-soft),color-mix(in_srgb,var(--c-accent-soft)_45%,var(--c-card)))] px-3 py-1.5 text-right">
-          <span className="text-[0.6875rem] font-medium leading-none text-warning">{moneyLabel}</span>
-          <span className="font-display text-lg font-semibold leading-tight tracking-[-0.01em]">{rupees(amount)}</span>
-          {negotiable && <span className="text-[0.6875rem] font-semibold leading-none text-success">{t('card.negShort')}</span>}
+        <div className="flex shrink-0 flex-col items-end justify-center bg-action-soft px-3 py-1.5 text-right">
+          <span className="text-xs font-medium leading-none text-warning">{moneyLabel}</span>
+          <span className="font-display text-xl font-bold leading-tight">{rupees(amount)}</span>
+          {negotiable && <span className="text-xs font-semibold leading-none text-success">{t('card.negShort')}</span>}
         </div>
       )}
     </div>
@@ -142,8 +142,8 @@ function InfoLine({ items, onDetails }: { items: ReactNode[]; onDetails: () => v
   const { t } = useTranslation()
   return (
     <div className="mt-2 flex items-center gap-2">
-      <FactLine items={items} className="flex-1 text-xs" />
-      <button type="button" onClick={onDetails} className="press inline-flex shrink-0 items-center gap-0.5 rounded-sm text-[0.8125rem] font-semibold text-primary [&>svg]:size-3.5">
+      <FactLine items={items} className="flex-1" />
+      <button type="button" onClick={onDetails} className="press -my-2 inline-flex min-h-ctl-sm shrink-0 items-center gap-0.5 rounded-sm px-1 text-sm font-semibold text-primary [&>svg]:size-3.5">
         {t('card.detailsShort')}{Icon.chevron}
       </button>
     </div>

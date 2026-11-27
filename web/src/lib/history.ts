@@ -1,6 +1,7 @@
 /** Helpers for the driver's work history ("काम का अनुभव"). */
 import type { HistoryEntry, HistoryStatus, HistorySummary, PublicHistory } from './api'
 import { label, VEHICLES } from './catalog'
+import { brand } from './brand'
 import { publicBase } from './share'
 
 export const MONTHS: [string, string][] = [
@@ -64,8 +65,8 @@ export function askText(firstName: string, e: { vehicle: string; start_month: st
   const v = label(VEHICLES, e.vehicle as never, lang)
   const when = period(e.start_month, e.end_month, lang)
   return lang === 'en'
-    ? `Namaste, I am ${firstName}. I drove your ${v} (${when}). Please confirm on Vahanza with one tap — it helps me get work: ${historyLink(token)}`
-    : `नमस्ते, मैं ${firstName}। मैंने आपकी ${v} चलाई थी (${when})। Vahanza पर एक टैप में पुष्टि कर दीजिए, इससे मुझे काम मिलने में मदद होगी: ${historyLink(token)}`
+    ? `Namaste, I am ${firstName}. I drove your ${v} (${when}). Please confirm on ${brand.name} with one tap — it helps me get work: ${historyLink(token)}`
+    : `नमस्ते, मैं ${firstName}। मैंने आपकी ${v} चलाई थी (${when})। ${brand.name} पर एक टैप में पुष्टि कर दीजिए, इससे मुझे काम मिलने में मदद होगी: ${historyLink(token)}`
 }
 
 export const waLink = (phone: string, text: string) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`

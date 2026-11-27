@@ -11,7 +11,7 @@ API_VERSION = "1.0.0"
 # Oldest Android app version allowed to keep working; raise it to force an update.
 MIN_APP_VERSION = "1.0.0"
 
-app = FastAPI(title="Vahanza API", version=API_VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="VahanAdda API", version=API_VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 settings = get_settings()
 app.add_middleware(

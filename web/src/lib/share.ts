@@ -121,12 +121,14 @@ export async function shareImage(blob: Blob, name: string, text: string): Promis
 }
 
 // ---------------------------------------------------------------- what the visitor is looking for
-/** job = a driver looking for work, driver = an owner looking for drivers, mechanic = coming soon */
-export type Seeking = 'job' | 'driver' | 'mechanic'
+/** job = a driver looking for work, driver = an owner looking for drivers; mechanic / parts / transport = coming soon */
+export type Seeking = 'job' | 'driver' | 'mechanic' | 'parts' | 'transport'
+const SEEKINGS: Seeking[] = ['job', 'driver', 'mechanic', 'parts', 'transport']
 const SEEK = 'vz-seeking'
 export function getSeeking(): Seeking | null {
   const v = get(SEEK)
-  return v === 'job' || v === 'driver' || v === 'mechanic' ? v : null
+  return SEEKINGS.includes(v as Seeking) ? (v as Seeking) : null
 }
 export const setSeeking = (s: Seeking) => set(SEEK, s)
-export const seekPath = (s: Seeking | null) => (s === 'driver' ? '/drivers' : s === 'mechanic' ? '/mechanics' : s === 'job' ? '/jobs' : '/start')
+const SEEK_PATH: Record<Seeking, string> = { job: '/jobs', driver: '/drivers', mechanic: '/mechanics', parts: '/parts', transport: '/transport' }
+export const seekPath = (s: Seeking | null) => (s ? SEEK_PATH[s] : '/start')

@@ -253,7 +253,7 @@ function DriverGroups({ d, up, toggle }: { d: DriverQuery; up: Up; toggle: Toggl
   return (
     <>
       {owner && (
-        <Group title={<span className="inline-flex items-center gap-1.5">{t('sf.tickTitle')}<span className="premium-fill inline-flex items-center gap-0.5 rounded-full px-1.5 text-[0.6875rem] font-bold [&>svg]:size-3">{Icon.crown}{t('rw.premium')}</span></span>}>
+        <Group title={<span className="inline-flex items-center gap-1.5">{t('sf.tickTitle')}<span className="premium-fill inline-flex items-center gap-0.5 rounded-full px-1.5 text-xs font-bold [&>svg]:size-3">{Icon.crown}{t('rw.premium')}</span></span>}>
           <Chip selected={!d.tick} onClick={() => up({ tick: null })}>{t('sf.any')}</Chip>
           {(['blue', 'gold'] as const).map((k) => (
             <Chip key={k} selected={d.tick === k} icon={<TickDot tick={k} size={16} ring={false} />}
