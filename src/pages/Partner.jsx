@@ -1,7 +1,7 @@
-import team from '../assets/hero-team.png'
-import driverFleet from '../assets/driver-fleet.jpg'
-import driverTruck from '../assets/driver-truck.jpg'
-import driverPersonal from '../assets/driver-personal.jpg'
+import team from '../assets/hero-team.webp'
+import driverFleet from '../assets/driver-fleet.webp'
+import driverTruck from '../assets/driver-truck.webp'
+import driverPersonal from '../assets/driver-personal.webp'
 import { Button, Red } from '../components/ui'
 import { Bullets, Field, Form, Num, PageHero, Section, SectionHead } from '../components/page'
 import { ALL_CITIES } from '../data/site'
@@ -18,8 +18,8 @@ export default function Partner() {
     <>
       <PageHero trail={[['Partner with us']]} pill="Partner with us" title={<>Grow with <br className="hidden md:block" />One Network.</>}
         sub="Vahanza connects vehicle owners with drivers. If you run a fleet, train drivers or meet vehicle owners every day, let us work together."
-        side={<img src={team} alt="The Vahanza team in uniform" className="hidden w-full max-w-[480px] lg:block" />}>
-        <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:gap-4">
+        side={<img src={team} alt="The Vahanza team in uniform" width="1076" height="804" loading="lazy" className="hidden w-full max-w-[480px] lg:block" />}>
+        <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-center md:gap-4">
           <Button to="#partner-form">Become a partner</Button><p className="text-[14px] text-muted">No fee to apply.</p>
         </div>
       </PageHero>
@@ -29,7 +29,7 @@ export default function Partner() {
         <div className="grid gap-4 md:grid-cols-3 md:gap-6">
           {TYPES.map(([t, d, pts, img]) => (
             <div key={t} className="flex flex-col overflow-hidden rounded-[20px] border border-line bg-white">
-              <img src={img} alt="" className="h-[180px] w-full object-cover md:h-[200px]" />
+              <img src={img} alt="" loading="lazy" className="h-[180px] w-full object-cover object-[50%_25%] md:h-[200px]" />
               <div className="flex flex-col gap-2.5 p-5 md:p-[26px]">
                 <h3 className="text-[21px] font-semibold">{t}</h3>
                 <p className="text-[15px] leading-normal text-muted">{d}</p>
@@ -52,7 +52,7 @@ export default function Partner() {
 
       <section className="bg-tint page-x py-12 md:py-24">
         <div className="mx-auto max-w-[880px]">
-          <Form id="partner-form" title="Become a partner" sub="No fee to apply. Our partner team calls you back." submit="Send partner request">
+          <Form id="partner-form" big title="Become a partner" sub="No fee to apply. Our partner team calls you back." submit="Send partner request">
             <div className="grid gap-3.5 md:grid-cols-2">
               <Field label="Your name" name="name" placeholder="Full name" required />
               <Field label="Phone" name="phone" type="tel" placeholder="+91" required />

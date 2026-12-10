@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import team from '../assets/hero-team.png'
+import team from '../assets/hero-team.webp'
 import { Arrow, Button } from '../components/ui'
 import { Field, Form, Icon, PageHero } from '../components/page'
 import { ALL_CITIES } from '../data/site'
@@ -17,7 +17,7 @@ export default function Contact() {
     <>
       <PageHero trail={[['Contact']]} pill="Contact us" title={<>Talk to the <br className="hidden md:block" />Vahanza team.</>}
         sub="Our team is in Rewa. Call, message or write to us. For a driver, send a request and we call you back."
-        side={<img src={team} alt="The Vahanza team in uniform" className="hidden w-full max-w-[480px] lg:block" />} />
+        side={<img src={team} alt="The Vahanza team in uniform" width="1076" height="804" loading="lazy" className="hidden w-full max-w-[480px] lg:block" />} />
 
       <section className="page-x pt-10 md:pt-[72px]">
         <div className="wrap flex flex-col gap-5 md:gap-8">
@@ -32,7 +32,7 @@ export default function Contact() {
             {WAYS.map(([d, t, v, n]) => (
               <div key={t} className="flex flex-col gap-2 rounded-[20px] border border-line bg-white p-5 md:p-[26px]">
                 <span className="flex size-11 items-center justify-center rounded-full bg-tint"><Icon d={d} /></span>
-                <h3 className="mt-1.5 text-[19px] font-semibold">{t}</h3>
+                <h2 className="mt-1.5 text-[19px] font-semibold">{t}</h2>
                 <p className="text-[16px] font-semibold break-words">{v}</p>
                 <p className="text-[14px] leading-normal text-muted">{n}</p>
               </div>
@@ -57,7 +57,7 @@ export default function Contact() {
             </Form>
           </div>
           <div className="flex min-w-0 flex-col gap-3.5 lg:flex-[1_1_360px]">
-            <h3 className="text-[20px] font-semibold">Looking for something else?</h3>
+            <h2 className="text-[20px] font-semibold">Looking for something else?</h2>
             {OTHER.map(([t, d, to]) => {
               const cls = 'flex items-center justify-between gap-3 rounded-2xl border border-line px-[18px] py-4 hover:border-ink'
               const inner = <><span className="flex flex-col gap-0.5"><span className="text-[16px] font-semibold">{t}</span><span className="text-[14px] text-muted">{d}</span></span><Arrow /></>

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import team from '../assets/hero-team.png'
-import mapDesktop from '../assets/map-desktop.png'
-import mapMobile from '../assets/map-mobile.png'
-import driverFleet from '../assets/driver-fleet.jpg'
-import driverPersonal from '../assets/driver-personal.jpg'
-import driverTruck from '../assets/driver-truck.jpg'
-import driverVan from '../assets/driver-van.jpg'
+import team from '../assets/hero-team.webp'
+import mapDesktop from '../assets/map-desktop.webp'
+import mapMobile from '../assets/map-mobile.webp'
+import driverFleet from '../assets/driver-fleet.webp'
+import driverPersonal from '../assets/driver-personal.webp'
+import driverTruck from '../assets/driver-truck.webp'
+import driverVan from '../assets/driver-van.webp'
 import { Arrow, Button, Check, H2, Overline, Pill, ProofTile, Red } from '../components/ui'
 import { ContactCard, TermsCard, ReplaceCard, VerifiedCard, TodayCard, AgreementCard, ManagerCard } from '../components/cards'
 import { StepTiles } from '../components/Phone'
@@ -40,7 +40,7 @@ function Hero() {
             ))}
           </div>
         </div>
-        <div className="flex justify-end lg:flex-[1_1_440px]"><img src={team} alt="The Vahanza team in red uniforms" className="block w-full max-w-[600px]" /></div>
+        <div className="flex justify-end lg:flex-[1_1_440px]"><img src={team} alt="The Vahanza team in red uniforms" width="1076" height="804" fetchPriority="high" className="block h-auto w-full max-w-[600px]" /></div>
       </div>
     </section>
   )
@@ -74,11 +74,11 @@ function Services() {
       <div className="wrap flex flex-col gap-5 md:gap-7">
         <div className="flex flex-col gap-3.5"><Overline>OUR SERVICES</Overline><H2>Book trusted drivers.</H2>
           <p className="text-[16px] text-muted md:text-[18px]">Tell us who you are and we&apos;ll show you the right way to book.</p></div>
-        <div className="flex flex-col gap-3 md:flex-row" role="radiogroup" aria-label="Who are you booking for?">
+        <div className="flex flex-col gap-3 md:flex-row" role="group" aria-label="Who are you booking for?">
           {Object.entries(AUDIENCES).map(([id, x]) => {
             const on = id === aud
             return (
-              <button key={id} role="radio" aria-checked={on} onClick={() => setAud(id)}
+              <button key={id} aria-pressed={on} onClick={() => setAud(id)}
                 className={`flex flex-1 items-center gap-3.5 rounded-2xl px-4 py-4 text-left md:px-5 md:py-[18px] ${on ? 'border-[1.5px] border-brand bg-tint' : 'border border-line bg-white'}`}>
                 <span className="flex flex-1 flex-col gap-0.5">
                   <span className="text-[16px] font-semibold">{x.label} <span className="text-[12px] font-medium text-muted">· {x.mode}</span></span>
@@ -89,25 +89,25 @@ function Services() {
             )
           })}
         </div>
-        <div className="flex flex-col items-start justify-between gap-5 rounded-[20px] border border-line p-[22px] md:flex-row md:items-center md:p-8">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-[20px] border border-line p-[22px] lg:flex-row lg:items-center md:p-8">
           <div className="flex max-w-[640px] flex-col gap-2.5">
             <h3 className="text-[22px] font-bold tracking-[-0.4px] md:text-[26px]">{a.headline}</h3>
             <p className="text-[15px] leading-normal text-muted">{a.note}</p>
             <div className="flex flex-wrap gap-x-5 gap-y-2">{a.benefits.map((b) => <span key={b} className="inline-flex items-center gap-2 text-[14px]"><Check size={18} />{b}</span>)}</div>
           </div>
-          <div className="flex flex-col items-start gap-3 md:items-center">
-            <Button to={ASK} size="md">{a.cta}</Button>
+          <div className="flex shrink-0 flex-col items-start gap-3 lg:items-center">
+            <Button to={ASK} size="md" className="whitespace-nowrap">{a.cta}</Button>
             {a.secondary && <Link to="/contact" className="text-[14px] font-semibold underline">{a.secondary}</Link>}
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-3 md:gap-5">
           {a.tiles.map(([t, line, img]) => (
             <Link key={t} to="/services" className="relative h-[320px] overflow-hidden rounded-[20px] bg-card-dark md:h-[380px]">
-              <img src={img} alt={`A Vahanza driver with a ${t.replace(' Drivers', '').toLowerCase()} vehicle`} className="absolute inset-0 size-full object-cover" />
+              <img src={img} alt={`A Vahanza driver with a ${t.replace(' Drivers', '').toLowerCase()} vehicle`} className="absolute inset-0 size-full object-cover" loading="lazy" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,#000000b3_0%,#00000000_38%,#00000000_58%,#000000cc_100%)]" />
-              <div className="absolute top-[18px] right-5 left-5 flex items-start justify-between text-white">
+              <div className="absolute top-[18px] right-5 left-5 flex items-start justify-between gap-3 text-white">
                 <div><p className="text-[22px] leading-tight font-semibold">{t}</p><p className="mt-1 text-[13px] text-[#e0e0e0]">{line}</p></div>
-                <span className="flex size-8 items-center justify-center rounded-full bg-[#3a3a3a]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#3a3a3a]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>
               </div>
               <div className="absolute right-5 bottom-[18px] left-5 flex flex-col gap-2 text-white">
                 <p className="text-[12px] text-[#e0e0e0]">Available in</p>
@@ -130,7 +130,7 @@ function Why() {
           <div className="flex flex-col gap-3.5"><Overline>WHY VAHANZA</Overline><H2 dark>One team behind<br />every driver.</H2></div>
           <p className="max-w-[400px] text-[15px] leading-normal text-inv-muted md:text-[16px]">You talk to one team. We find the driver, agree the terms and cover you if anything changes.</p>
         </div>
-        <div className="grid gap-8 md:grid-cols-3 md:gap-6">
+        <div className="grid gap-8 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
           <ProofTile card={<ContactCard />} title="One point of contact" body="A single team to plan, book and manage your driver needs." />
           <ProofTile card={<TermsCard />} title="Clear terms" body="Transparent terms so you know what to expect." />
           <ProofTile card={<ReplaceCard />} title="Replacement support" body="Replacement support to keep your work moving." />
@@ -159,12 +159,12 @@ function Cities() {
     <section id="cities" className="page-x py-12 md:py-20">
       <div className="wrap flex flex-col items-center gap-5 text-center md:gap-10">
         <div className="flex flex-col items-center gap-3">
-          <h2 className="text-[34px] leading-[1.1] font-bold tracking-[-0.8px] md:text-[46px]">Where Vahanza Is <Red>Starting</Red></h2>
+          <h2 className="text-[34px] leading-[1.1] font-bold tracking-[-0.8px] md:text-[46px] md:tracking-[-1.5px]">Where Vahanza Is <Red>Starting</Red></h2>
           <p className="text-[16px] text-muted">Beginning in Madhya Pradesh, then major cities across India.</p>
         </div>
         <picture>
           <source media="(max-width: 767px)" srcSet={mapMobile} />
-          <img src={mapDesktop} alt="Map of Vahanza launch cities across India" className="block w-full rounded-3xl border border-line" />
+          <img src={mapDesktop} width="2400" height="1126" alt="Map of Vahanza launch cities across India" className="block w-full rounded-3xl border border-line" loading="lazy" />
         </picture>
         <Button to="/cities/rewa">Request your city</Button>
       </div>
@@ -207,7 +207,7 @@ function Faqs() {
   return (
     <section id="faqs" className="page-x py-12 md:py-24">
       <div className="mx-auto flex max-w-[880px] flex-col gap-5 md:gap-8">
-        <h2 className="text-center text-[34px] leading-[1.1] font-bold tracking-[-0.8px] md:text-[46px]">Frequently asked <Red>questions</Red></h2>
+        <h2 className="text-center text-[34px] leading-[1.1] font-bold tracking-[-0.8px] md:text-[46px] md:tracking-[-1.5px]">Frequently asked <Red>questions</Red></h2>
         <Faq items={FAQS} />
         <Link to="/faqs" className="inline-flex items-center gap-1.5 self-center text-[16px] font-semibold text-brand">See all questions <Arrow /></Link>
       </div>

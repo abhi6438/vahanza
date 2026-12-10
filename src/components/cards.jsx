@@ -50,16 +50,16 @@ export const VerifiedCard = ({ items = ['Licence verified', 'Background checked'
   </Card>
 )
 
-export const TodayCard = ({ title = 'Today · Fleet 03' }) => (
+export const TodayCard = ({ title = 'Today · Fleet 03', note = true }) => (
   <Card>
-    <div className="flex items-center justify-between"><p className="font-semibold">{title}</p><Tag>On track</Tag></div>
+    <div className="flex items-center justify-between gap-2"><p className="font-semibold">{title}</p><Tag>On track</Tag></div>
     {[['8:05 AM', 'Absence reported', true], ['9:20 AM', 'Replacement assigned', true], ['10:00 AM', 'On site, work resumes', false]].map(([t, e, done]) => (
       <div key={t} className="flex items-center gap-2.5">
         {done ? <Check size={18} /> : <span className="size-[18px] shrink-0 rounded-full border-2 border-line" />}
         <span className="w-[58px] shrink-0 text-muted">{t}</span><span className={done ? 'font-semibold' : ''}>{e}</span>
       </div>
     ))}
-    <p className="border-t border-line pt-2 text-[12px] text-muted">Same working day, every time.</p>
+    {note && <p className="border-t border-line pt-2 text-[12px] text-muted">Same working day, every time.</p>}
   </Card>
 )
 

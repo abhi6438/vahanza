@@ -1,9 +1,9 @@
 // Phone mockups used in "How it works" (the three landing-page steps).
 import logo from '../assets/logo-primary.svg'
-import fleet from '../assets/service-fleet.png'
-import personal from '../assets/service-personal.png'
-import truck from '../assets/service-truck.png'
-import bus from '../assets/service-bus.png'
+import fleet from '../assets/service-fleet.webp'
+import personal from '../assets/service-personal.webp'
+import truck from '../assets/service-truck.webp'
+import bus from '../assets/service-bus.webp'
 import { Check } from './ui'
 
 export function Phone({ children, scale = 1 }) {

@@ -32,7 +32,7 @@ export function Overline({ children, className = '' }) {
 /** Section heading. Wrap the emphasised words in <Red>. */
 export function H2({ children, dark = false, className = '' }) {
   return (
-    <h2 className={`text-[34px] leading-[1.08] font-bold tracking-[-0.8px] md:text-[56px] md:tracking-[-1.5px] ${dark ? 'text-white' : 'text-ink'} ${className}`}>
+    <h2 className={`text-[40px] leading-[1.08] font-bold tracking-[-0.8px] md:text-[56px] md:tracking-[-1.5px] ${dark ? 'text-white' : 'text-ink'} ${className}`}>
       {children}
     </h2>
   )
@@ -74,7 +74,7 @@ export const Chevron = ({ up = false }) => (
 export function ProofTile({ card, title, body, tall = false }) {
   return (
     <article className="flex min-w-0 flex-col gap-5">
-      <div className={`dots-dark flex items-center justify-center rounded-[20px] px-6 ${tall ? 'h-[300px] md:h-[320px]' : 'h-[260px] md:h-[300px]'}`}>{card}</div>
+      <div className={`dots-dark flex items-center justify-center rounded-[20px] px-6 py-6 ${tall ? 'min-h-[300px] md:min-h-[320px]' : 'min-h-[260px] md:min-h-[300px]'}`}>{card}</div>
       <div className="flex flex-col gap-2">
         <h3 className="text-[22px] leading-tight font-semibold text-white">{title}</h3>
         <p className="text-[15px] leading-normal text-inv-muted md:text-[16px]">{body}</p>

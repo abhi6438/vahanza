@@ -1,8 +1,8 @@
-import fleetCut from '../assets/service-fleet.png'
-import driverFleet from '../assets/driver-fleet.jpg'
-import driverPersonal from '../assets/driver-personal.jpg'
-import driverTruck from '../assets/driver-truck.jpg'
-import driverVan from '../assets/driver-van.jpg'
+import fleetCut from '../assets/service-fleet.webp'
+import driverFleet from '../assets/driver-fleet.webp'
+import driverPersonal from '../assets/driver-personal.webp'
+import driverTruck from '../assets/driver-truck.webp'
+import driverVan from '../assets/driver-van.webp'
 import { Button, Red } from '../components/ui'
 import { Bullets, PageHero, Section, SectionHead } from '../components/page'
 import { ASK } from '../data/site'
@@ -26,17 +26,17 @@ const PERIODS = [['Daily', 'For a day or a short trip.'], ['Monthly', 'A regular
 export default function Services() {
   return (
     <>
-      <PageHero trail={[['Services']]} pill="Our services" title={<>Drivers for every <br className="hidden md:block" />vehicle and every need.</>}
-        sub="For businesses and for individuals. Tell us what you drive and for how long, and we find the right driver."
-        side={<img src={fleetCut} alt="A Vahanza fleet driver with a company car" className="mb-0 block w-full max-w-[520px] lg:mb-12" />}>
+      <PageHero trail={[['Our services']]} pill="Our services" title={<>Drivers for every <br className="hidden md:block" />vehicle and every need.</>}
+        sub={<>For businesses and for individuals. Tell us what you drive and for how long<span className="hidden md:inline">, and we find the right driver</span>.</>}
+        side={<img src={fleetCut} alt="A Vahanza fleet driver with a company car" width="817" height="439" fetchPriority="high" className="mb-0 block h-auto w-full max-w-[520px] lg:mb-12" />}>
         <div className="flex flex-wrap gap-2 md:gap-3">
           {SERVICES.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="rounded-full border border-line bg-white px-3.5 py-2.5 text-[14px] font-medium hover:border-ink md:px-[18px] md:py-3 md:text-[15px]">{s.title}</a>
+            <a key={s.id} href={`#${s.id}`} className="rounded-full border border-line bg-white px-3.5 py-2.5 text-[14px] font-medium hover:border-ink md:px-[18px] md:py-3 md:text-[15px]"><span className="md:hidden">{s.title.replace(' Drivers', '')}</span><span className="hidden md:inline">{s.title}</span></a>
           ))}
         </div>
       </PageHero>
 
-      <Section className="!pb-0">
+      <Section className="!pb-0 hidden md:block">
         <SectionHead over="WHO IT'S FOR" title={<>Two ways to <Red>book a driver.</Red></>} />
         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
           <div className="flex flex-col gap-3 rounded-[20px] border-[1.5px] border-brand bg-tint p-6 md:p-8">
@@ -56,14 +56,14 @@ export default function Services() {
         <section key={s.id} id={s.id} className="scroll-mt-4 page-x pt-12 md:pt-24">
           <div className={`wrap flex flex-col gap-6 md:gap-16 lg:items-center ${k % 2 ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
             <img src={s.img} alt={`A Vahanza driver in uniform with a ${s.title.replace(' Drivers', '').toLowerCase()} vehicle`}
-              className="h-[240px] w-full rounded-2xl object-cover md:h-[440px] md:rounded-[20px] lg:min-w-0 lg:flex-[1_1_440px]" />
+              loading="lazy" className="h-[240px] w-full rounded-2xl object-cover object-[50%_25%] md:h-[440px] md:rounded-[20px] lg:min-w-0 lg:flex-[1_1_440px]" />
             <div className="flex min-w-0 flex-col items-start gap-4 md:gap-[18px] lg:flex-[1_1_460px]">
               <span className={`rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[1.2px] text-white ${s.badge === 'PERSONAL' ? 'bg-ink' : 'bg-brand'}`}>{s.badge}</span>
               <h2 className="text-[30px] leading-[1.08] font-bold tracking-[-0.8px] md:text-[46px] md:tracking-[-1.2px]">{s.title}</h2>
               <p className="text-[15px] leading-normal text-muted md:text-[18px]">{s.text}</p>
               <Bullets items={s.points} />
               <p className="text-[14px] text-muted md:text-[15px]">Good for: <span className="font-medium text-ink">{s.who}</span></p>
-              <div className="mt-1.5"><Button to={ASK}>{s.cta}</Button></div>
+              <div className="mt-1.5 flex w-full flex-col md:w-auto"><Button to={ASK}><span className="md:hidden">Enquire now</span><span className="hidden md:inline">{s.cta}</span></Button></div>
             </div>
           </div>
         </section>
@@ -71,7 +71,7 @@ export default function Services() {
 
       <Section tone="ink" className="mt-12 md:mt-24">
         <SectionHead dark over="PLANS" title={<>Choose the period <br className="hidden md:block" />that suits you.</>}
-          right={<p className="max-w-[400px] text-[14px] leading-normal text-inv-muted md:text-[16px]">You decide the period and pay. Our team agrees the details with you on the call.</p>} />
+          right={<p className="hidden max-w-[400px] text-[16px] leading-normal text-inv-muted md:block">You decide the period and pay. Our team agrees the details with you on the call.</p>} />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
           {PERIODS.map(([a, b]) => (
             <div key={a} className="dots-dark flex flex-col gap-1.5 rounded-2xl p-[18px] md:gap-2.5 md:rounded-[20px] md:p-7">
@@ -80,13 +80,14 @@ export default function Services() {
             </div>
           ))}
         </div>
+        <p className="text-[14px] leading-normal text-inv-muted md:hidden">You decide the period and pay. Our team agrees the details with you on the call.</p>
       </Section>
 
       <section className="page-x py-8 md:py-16">
         <div className="wrap flex flex-col items-start gap-4 rounded-2xl border-[1.5px] border-dashed border-blush bg-tint p-5 md:flex-row md:items-center md:justify-between md:rounded-[20px] md:px-10 md:py-7">
           <div className="flex flex-col gap-1.5">
             <p className="text-[18px] font-semibold md:text-[20px]">More vehicle types coming soon</p>
-            <p className="text-[14px] text-muted md:text-[15px]">JCB and other machines will be added after launch. Tell us what you need.</p>
+            <p className="text-[14px] text-muted md:text-[15px]">JCB and other machines will be added after launch.<span className="hidden md:inline"> Tell us what you need.</span></p>
           </div>
           <Button to={ASK} kind="outline">Tell us your need</Button>
         </div>

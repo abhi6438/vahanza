@@ -76,7 +76,7 @@ export default function Legal({ page }) {
                 </section>
               ))}
             </div>
-            <p className="text-[15px] text-muted">Questions about this page? <Link to="/contact" className="font-semibold text-brand">Contact us</Link>.</p>
+            <p className="hidden text-[15px] text-muted md:block">Questions about this page? <Link to="/contact" className="font-semibold text-brand">Contact us</Link>.</p>
           </div>
         </div>
       </section>

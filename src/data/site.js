@@ -36,7 +36,7 @@ export const SERVICES_MENU = [
 
 export const isPlanned = (c) => PLANNED_CITIES.includes(c)
 export const ALL_CITIES = [...LAUNCH_CITIES, ...PLANNED_CITIES]
-export const cityFromSlug = (s) => ALL_CITIES.find((c) => citySlug(c) === s)
+export const cityFromSlug = (s) => ALL_CITIES.find((c) => citySlug(c) === String(s).toLowerCase())
 
 export const FOOTER_COLS = [
   { title: 'Services', links: [

@@ -62,10 +62,13 @@ function AppSection() {
           <span className="mx-2 hidden h-9 w-px bg-blush md:block" />
           <Button to={ASK}>Request a driver</Button>
         </div>
-        <div aria-hidden="true" className="relative mx-auto -mb-[40px] flex h-[300px] w-full max-w-[560px] items-end justify-center md:-mb-[90px] md:h-[430px]">
-          <div className="absolute bottom-2 left-1/2 hidden origin-bottom -translate-x-[115%] -rotate-[9deg] sm:block"><Phone scale={0.86}><ScreenChoose /></Phone></div>
-          <div className="absolute bottom-2 left-1/2 hidden origin-bottom translate-x-[15%] rotate-[9deg] sm:block"><Phone scale={0.86}><ScreenPlan /></Phone></div>
-          <div className="relative z-10 origin-bottom scale-[0.68] md:scale-100"><Phone><ScreenConfirmed /></Phone></div>
+        {/* Three phones in a fan; the whole fan is drawn at full size and scaled down on phones */}
+        <div aria-hidden="true" className="relative -mx-5 -mb-[44px] h-[270px] md:mx-0 md:-mb-[90px] md:h-[430px] md:w-full">
+          <div className="absolute bottom-0 left-1/2 h-[430px] w-[560px] origin-bottom -translate-x-1/2 scale-[0.62] md:scale-100">
+            <div className="absolute bottom-2 left-1/2 origin-bottom -translate-x-[115%] -rotate-[9deg]"><Phone scale={0.86}><ScreenChoose /></Phone></div>
+            <div className="absolute bottom-2 left-1/2 origin-bottom translate-x-[15%] rotate-[9deg]"><Phone scale={0.86}><ScreenPlan /></Phone></div>
+            <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2"><Phone><ScreenConfirmed /></Phone></div>
+          </div>
         </div>
       </div>
     </section>
@@ -77,7 +80,7 @@ export default function How() {
     <>
       <PageHero center trail={[['How it works']]} pill="How it works" title={<>Request on the web. <br className="hidden md:block" />We take it from there.</>}
         sub="Three steps, one phone call, and your driver starts. No payment, no account, no app."
-        side={
+        sideClass="hidden lg:flex" side={
           <div className="flex w-full max-w-[400px] flex-col gap-3 lg:py-10">
             {QUICK.map(([t, d], i) => (
               <div key={t} className="flex items-center gap-3.5 rounded-2xl border border-line bg-white px-[18px] py-4">
@@ -86,7 +89,7 @@ export default function How() {
             ))}
           </div>
         }>
-        <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:gap-4">
+        <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-center md:gap-4">
           <Button to={ASK}>Request a driver</Button><p className="text-[14px] text-muted">Free to request. Our team calls you back.</p>
         </div>
       </PageHero>
@@ -114,14 +117,14 @@ export default function How() {
       </Section>
 
       <Section tone="tint">
-        <SectionHead over="THE STEPS" title="Three steps to your driver." sub="Request on the web, and the Vahanza team takes it from there." />
+        <SectionHead over="THE STEPS" title="Three steps to your driver." sub={<span className="hidden md:inline">Request on the web, and the Vahanza team takes it from there.</span>} />
         <StepTiles />
       </Section>
 
       <Section tone="ink">
         <SectionHead dark over="IF SOMETHING GOES WRONG" title={<>We have a plan <br className="hidden md:block" />for that too.</>}
           right={<p className="max-w-[400px] text-[15px] leading-normal text-inv-muted md:text-[16px]">Rewa goes live first, so there are no customer reviews yet. These are the commitments you can hold us to.</p>} />
-        <div className="grid gap-8 md:grid-cols-3 md:gap-6">{RISK.map(([c, t, d]) => <ProofTile key={t} card={c} title={t} body={d} />)}</div>
+        <div className="grid gap-8 md:grid-cols-2 md:gap-6 lg:grid-cols-3 md:[&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">{RISK.map(([c, t, d]) => <ProofTile key={t} card={c} title={t} body={d} />)}</div>
       </Section>
 
       <section className="page-x py-12 md:py-24">

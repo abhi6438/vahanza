@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button, Red } from '../components/ui'
 import { PageHero } from '../components/page'
 import Faq from '../components/Faq'
@@ -39,22 +39,38 @@ const SearchIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
 )
 
+function useWide() {
+  const q = '(min-width: 768px)'
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q); const on = () => setWide(m.matches)
+    m.addEventListener('change', on); return () => m.removeEventListener('change', on)
+  }, [])
+  return wide
+}
+
+const ALL = FAQ_TOPICS.flatMap(([, , list]) => list)
+const CHIPS = [['all', 'All questions', ALL.length], ...FAQ_TOPICS.map(([id, label, list]) => [id, label, list.length])]
+
 export default function Faqs() {
-  const [topic, setTopic] = useState('general')
+  const [topic, setTopic] = useState('all')
   const [q, setQ] = useState('')
+  const wide = useWide()
   const term = q.trim().toLowerCase()
-  const items = useMemo(() => {
-    if (term) return FAQ_TOPICS.flatMap(([, , list]) => list).filter(([a, b]) => (a + ' ' + b).toLowerCase().includes(term))
-    return FAQ_TOPICS.find(([id]) => id === topic)[2]
+  // Groups to show: all topics with a red label each (the design's default), one topic, or search results.
+  const groups = useMemo(() => {
+    if (term) return [[null, ALL.filter(([a, b]) => (a + ' ' + b).toLowerCase().includes(term))]]
+    return FAQ_TOPICS.filter(([id]) => topic === 'all' || id === topic).map(([, label, list]) => [label, list])
   }, [topic, term])
+  const found = term ? groups[0][1].length : 0
 
   return (
     <>
       <PageHero trail={[['FAQs']]} pill="FAQs" title={<>Frequently asked <Red>questions</Red></>}
-        sub="Straight answers about booking, drivers, payments and where we start. Pick a topic below.">
+        sub={<>Straight answers about booking, drivers, payments and where we start.<span className="hidden md:inline"> Pick a topic below.</span></>}>
         <label className="flex w-full max-w-[620px] items-center gap-3 rounded-full border border-line bg-white px-4 py-3 md:px-5 md:py-3.5">
           <SearchIcon />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a question, like 'replacement' or 'payment'"
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={wide ? "Search a question, like 'replacement' or 'payment'" : 'Search a question'}
             aria-label="Search questions" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none md:text-[16px]" />
         </label>
       </PageHero>
@@ -64,20 +80,26 @@ export default function Faqs() {
           <nav aria-label="FAQ topics" className="flex flex-col gap-3 md:sticky md:top-6 md:w-[260px] md:shrink-0">
             <p className="hidden text-[12px] font-semibold tracking-[1.2px] text-muted md:block">TOPICS</p>
             <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-2 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
-              {FAQ_TOPICS.map(([id, label]) => {
+              {CHIPS.map(([id, label, count]) => {
                 const on = !term && id === topic
                 return (
                   <button key={id} onClick={() => { setTopic(id); setQ('') }} aria-pressed={on}
-                    className={`shrink-0 rounded-full border px-3.5 py-2.5 text-[14px] font-medium md:px-4 md:text-[15px] ${on ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-ink'}`}>
-                    {label}
+                    className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2.5 text-[14px] font-medium md:px-4 md:text-[15px] ${on ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-ink'}`}>
+                    {label}<span className={`text-[12px] ${on ? 'text-inv-muted' : 'text-muted'}`}>{count}</span>
                   </button>
                 )
               })}
             </div>
           </nav>
           <div className="min-w-0 flex-1">
-            {term && <p className="mb-3 text-[14px] text-muted">{items.length} {items.length === 1 ? 'answer' : 'answers'} for “{q.trim()}”</p>}
-            {items.length ? <Faq key={topic + term} items={items} /> : <p className="rounded-2xl bg-soft p-6 text-[15px] text-muted">No question matches that. Try another word, or ask our team.</p>}
+            <p aria-live="polite" className="mb-3 text-[14px] text-muted empty:hidden">{term ? `${found} ${found === 1 ? 'answer' : 'answers'} for “${q.trim()}”` : ''}</p>
+            {term && !found && <p className="rounded-2xl bg-soft p-6 text-[15px] text-muted">No question matches that. Try another word, or ask our team.</p>}
+            {groups.map(([label, list]) => list.length > 0 && (
+              <div key={label || 'results'} className="mb-9 flex flex-col gap-3 last:mb-0">
+                {label && <h2 className="text-[12px] font-semibold tracking-[1.2px] text-brand uppercase">{label}</h2>}
+                <Faq key={topic + term} items={list} defaultOpen={label === groups[0][0] ? 0 : -1} />
+              </div>
+            ))}
           </div>
         </div>
       </section>

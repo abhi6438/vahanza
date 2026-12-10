@@ -1,10 +1,10 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
-import mapDesktop from '../assets/map-desktop.png'
-import mapMobile from '../assets/map-mobile.png'
-import driverFleet from '../assets/driver-fleet.jpg'
-import driverPersonal from '../assets/driver-personal.jpg'
-import driverTruck from '../assets/driver-truck.jpg'
-import driverVan from '../assets/driver-van.jpg'
+import mapDesktop from '../assets/map-desktop.webp'
+import mapMobile from '../assets/map-mobile.webp'
+import driverFleet from '../assets/driver-fleet.webp'
+import driverPersonal from '../assets/driver-personal.webp'
+import driverTruck from '../assets/driver-truck.webp'
+import driverVan from '../assets/driver-van.webp'
 import { Arrow, Button, Check, ProofTile, Red } from '../components/ui'
 import { CityLeadCard, TermsCard, TodayCard } from '../components/cards'
 import { Num, PageHero, Section, SectionHead } from '../components/page'
@@ -87,8 +87,8 @@ export default function City() {
   return (
     <>
       <PageHero center trail={[['Cities', '/cities/rewa'], [c]]} pill={i.pill} title={i.title} sub={i.sub} side={<StatusCard c={c} i={i} />}>
-        <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:gap-4">
-          <Button to={ASK}>{i.ask}</Button><p className="text-[14px] text-muted">{i.note}</p>
+        <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-4">
+          <Button to={ASK} className="md:whitespace-nowrap">{i.ask}</Button><p className="text-[14px] text-muted">{i.note}</p>
         </div>
       </PageHero>
 
@@ -126,7 +126,7 @@ export default function City() {
         <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
           {SERVICES.map(([id, t, line, img]) => (
             <Link key={id} to={`/services#${id}`} className="flex min-w-0 flex-col gap-3">
-              <img src={img} alt={`A Vahanza driver with a ${t.replace(' Drivers', '').toLowerCase()} vehicle`} className="h-[160px] w-full rounded-2xl object-cover sm:h-[200px] md:h-[240px]" />
+              <img src={img} alt={`A Vahanza driver with a ${t.replace(' Drivers', '').toLowerCase()} vehicle`} loading="lazy" className="h-[160px] w-full rounded-2xl object-cover object-[50%_25%] sm:h-[200px] md:h-[240px]" />
               <div className="flex flex-col items-start gap-2 md:flex-row md:justify-between">
                 <div><h3 className="text-[16px] font-semibold md:text-[19px]">{t}</h3><p className="text-[13px] text-muted md:text-[14px]">{line}</p></div>
                 <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold text-white ${i.stage === 'planned' ? 'bg-ink' : 'bg-brand'}`}>{i.svc}</span>
@@ -155,7 +155,7 @@ export default function City() {
         <Section tone="ink">
           <SectionHead dark over="IF SOMETHING GOES WRONG" title={`What we commit to in ${c}.`} />
           <div className="grid gap-8 md:grid-cols-2 md:gap-6">
-            <ProofTile card={<TodayCard title={`Today · ${c}`} />} title="A replacement the same working day" body={`If your driver in ${c} is absent, we send a trained replacement that working day.`} />
+            <ProofTile card={<TodayCard title={`Today · ${c}`} note={false} />} title="A replacement the same working day" body={`If your driver in ${c} is absent, we send a trained replacement that working day.`} />
             <ProofTile card={<TermsCard />} title="Terms agreed in writing, up front" body="Hours, pay and replacement are written down before the driver starts." />
           </div>
         </Section>
@@ -165,7 +165,7 @@ export default function City() {
         <SectionHead center title={<>Where Vahanza <Red>is starting</Red></>} sub="Beginning in Madhya Pradesh, then major cities across India." />
         <picture>
           <source media="(min-width: 768px)" srcSet={mapDesktop} />
-          <img src={mapMobile} alt="Map of Vahanza launch cities across India" className="block w-full rounded-2xl border border-line md:rounded-[24px]" />
+          <img src={mapMobile} width="652" height="846" alt="Map of Vahanza launch cities across India" loading="lazy" className="block w-full rounded-2xl border border-line md:rounded-[24px]" />
         </picture>
         <div className="flex flex-col gap-2.5 md:items-center">
           <p className="text-[12px] font-semibold tracking-[1.2px] text-muted">OTHER CITIES</p>
@@ -189,7 +189,7 @@ export default function City() {
             <p className="text-[26px] font-bold tracking-[-0.6px] md:text-[32px]">{i.band}</p>
             <p className="text-[15px] text-muted md:text-[16px]">{i.note}</p>
           </div>
-          <Button to={ASK}>{i.ask}</Button>
+          <Button to={ASK} className="md:whitespace-nowrap">{i.ask}</Button>
         </div>
       </section>
     </>

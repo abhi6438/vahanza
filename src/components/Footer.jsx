@@ -14,7 +14,7 @@ export default function Footer() {
       <div className="wrap flex flex-col gap-9 md:gap-14">
         <div className="flex flex-col items-start gap-4 rounded-[20px] bg-brand p-6 md:flex-row md:items-center md:justify-between md:px-12">
           <p className="text-[26px] leading-tight font-semibold tracking-[-0.3px] md:text-[32px]">One Network. Endless Possibilities.</p>
-          <Link to="/partner" className="rounded-full bg-white px-6 py-3.5 text-[16px] font-semibold text-ink md:text-[17px]">Partner with us</Link>
+          <Link to="/partner" className="shrink-0 whitespace-nowrap rounded-full bg-white px-6 py-3.5 text-[16px] font-semibold text-ink md:text-[17px]">Partner with us</Link>
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:flex md:flex-wrap">
           <div className="col-span-2 flex flex-col gap-3.5 md:flex-[1_1_220px]">
@@ -22,9 +22,9 @@ export default function Footer() {
             <p className="max-w-[220px] text-[15px] leading-normal text-inv-muted">Drivers for businesses and individuals.</p>
           </div>
           {FOOTER_COLS.map((c) => (
-            <nav key={c.title} aria-label={c.title} className="flex flex-col gap-3 md:w-[170px]">
-              <p className="text-[22px] font-semibold">{c.title}</p>
-              {c.links.map(([t, to]) => <Link key={t} to={to} className="text-[15px] text-inv-muted hover:text-white">{t}</Link>)}
+            <nav key={c.title} aria-label={c.title} className="flex flex-col gap-1.5 md:w-[170px]">
+              <p className="mb-1.5 text-[22px] font-semibold">{c.title}</p>
+              {c.links.map(([t, to]) => <Link key={t} to={to} className="py-1 text-[15px] text-inv-muted hover:text-white">{t}</Link>)}
             </nav>
           ))}
         </div>
