@@ -1,0 +1,19 @@
+<section id="arch-data">
+<p class="eyebrow">Tech architecture · Database</p>
+<h2>Core tables</h2>
+<table class="tbl sm">
+<tr class="head"><th style="width:24%">Table</th><th style="width:76%">What it holds</th></tr>
+<tr><td>accounts</td><td>Role (company, owner, driver, ops); phone number never shown to anyone</td></tr>
+<tr><td>drivers</td><td>Licence last 4 characters, vehicle types, home location, reliability score, status</td></tr>
+<tr><td>contracts</td><td>Company, drivers needed, fee per driver, start date (companies)</td></tr>
+<tr><td>bookings</td><td>Service, duration type, start and end dates, offered and agreed pay, status (owners)</td></tr>
+<tr><td>offers</td><td>The owner’s offer and the driver’s one counter-offer</td></tr>
+<tr><td>assignments</td><td>Which driver is on which booking: offered, accepted or replaced</td></tr>
+<tr><td>duties</td><td>One row per working day: GPS check-in and check-out</td></tr>
+<tr><td>invoices, payments</td><td>Monthly company invoices; owner pay-per-use bills and payments</td></tr>
+<tr><td>payouts</td><td>What each driver is paid, and when</td></tr>
+<tr><td>consents</td><td>Opt-ins for insurance and loan offers, with date (DPDP)</td></tr>
+</table>
+<div class="footer"><p class="ftl">VahanAdda · Business model</p><div class="pg"></div></div>
+<aside>Every table carries tenant_id and row-level security; only the API reads tables. Duty rows drive both billing and driver payouts.</aside>
+</section>

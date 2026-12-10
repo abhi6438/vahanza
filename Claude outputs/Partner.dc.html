@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>VahanAdda ड्राइवर ऐप</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1D5FD8}a:hover{color:#1747A6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: 'Mukta', system-ui, sans-serif; color: #0B1B4D; background: #F3F5F8; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="background: #1D5FD8; color: #FFFFFF; padding: 12px 16px; display: flex; align-items: center; gap: 10px; min-height: 60px; box-sizing: border-box">
+<span style="width: 34px; height: 34px; border-radius: 30%; background: #F97316; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6l11 21L27 6" fill="none" stroke="#1D5FD8" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span style="font-size: 20px; font-weight: 600; flex: 1">{{title}}</span>
+<span style="font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.35); padding: 2px 10px; border-radius: 999px">पार्टनर ड्राइवर</span>
+</header>
+
+<main style="flex: 1; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #E1E6ED; border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: center">
+<span style="width: 48px; height: 48px; border-radius: 50%; border: 2px dashed #F97316; display: flex; align-items: center; justify-content: center; color: #9A3412; font-size: 12px; font-weight: 700">फोटो</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 15px; font-weight: 600">प्रोफ़ाइल 80% पूरी · फोटो लगाएं</span>
+<span style="height: 6px; border-radius: 999px; background: #E1E6ED; display: block"><span style="display: block; width: 80%; height: 6px; border-radius: 999px; background: #16834A"></span></span>
+</span>
+</div>
+
+<h1 style="margin: 4px 0 0; font-size: 22px; font-weight: 700">नई ड्यूटी आपके लिए</h1>
+<article style="background: #FFFFFF; border: 1.5px solid #1D5FD8; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 12px; align-items: center">
+<img src="/_blob/2f59a4e50c083e3ebe98699485337e03" alt="" style="width: 48px; height: 48px">
+<span style="flex: 1; display: flex; flex-direction: column">
+<b style="font-size: 18px">ट्रक · 10 चक्के · 3 महीने</b>
+<span style="font-size: 14px; color: #56657A">रीवा से · 6 कि.मी. दूर · हफ़्ते भर में शुरू</span>
+</span>
+<span style="font-size: 13px; font-weight: 700; color: #9A3412">{{timer}}</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; background: #F3F5F8; border-radius: 10px; padding: 10px 12px">
+<span style="font-size: 14px; color: #56657A">पगार (महीना)</span>
+<b style="font-size: 22px; color: #16834A">₹18,000/महीना</b>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="font-size: 13px; background: #EAF2FF; color: #1747A6; padding: 3px 10px; border-radius: 999px">रहने की जगह</span>
+<span style="font-size: 13px; background: #EAF2FF; color: #1747A6; padding: 3px 10px; border-radius: 999px">खाना</span>
+<span style="font-size: 13px; background: #EAF2FF; color: #1747A6; padding: 3px 10px; border-radius: 999px">साप्ताहिक छुट्टी</span>
+<span style="font-size: 13px; background: #EAF2FF; color: #1747A6; padding: 3px 10px; border-radius: 999px">HMV · 3+ साल</span>
+</div>
+<span style="font-size: 13px; color: #56657A">मालिक: ✓ ID जाँचा गया · ★ 4.5 · पैसा VahanAdda देगा, समय पर</span>
+</article>
+
+<sc-if value="{{offerNew}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button type="button" onClick="{{accept}}" style="font-family: inherit; font-size: 19px; font-weight: 700; min-height: 54px; border: none; border-radius: 12px; background: #F97316; color: #0B1B4D; cursor: pointer">स्वीकार करें</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{startCounter}}" style="font-family: inherit; font-size: 16px; font-weight: 600; min-height: 48px; border: 1.5px solid #1D5FD8; border-radius: 12px; background: #FFFFFF; color: #1D5FD8; cursor: pointer">अपनी राशि बताएं</button>
+<button type="button" onClick="{{decline}}" style="font-family: inherit; font-size: 16px; font-weight: 600; min-height: 48px; border: 1.5px solid #E1E6ED; border-radius: 12px; background: #FFFFFF; color: #3A4A6B; cursor: pointer">मना करें</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{offerCounter}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 1px solid #E1E6ED; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px; font-weight: 600">आपको महीने में कितना चाहिए?</span>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button type="button" aria-label="कम करें" onClick="{{lessAsk}}" style="width: 48px; height: 48px; border: 1.5px solid #E1E6ED; border-radius: 10px; background: #FFFFFF; font-size: 24px; color: #0B1B4D; cursor: pointer">−</button>
+<b style="font-size: 24px; color: #16834A">{{askShown}}</b>
+<button type="button" aria-label="बढ़ाएँ" onClick="{{moreAsk}}" style="width: 48px; height: 48px; border: 1.5px solid #E1E6ED; border-radius: 10px; background: #FFFFFF; font-size: 24px; color: #0B1B4D; cursor: pointer">+</button>
+</div>
+<span style="font-size: 13px; color: #56657A">सिर्फ़ एक बार बता सकते हैं। मालिक हाँ या ना कहेगा।</span>
+<button type="button" onClick="{{sendCounter}}" style="font-family: inherit; font-size: 18px; font-weight: 700; min-height: 52px; border: none; border-radius: 12px; background: #F97316; color: #0B1B4D; cursor: pointer">भेजें</button>
+</div>
+</sc-if>
+
+<sc-if value="{{offerDone}}" hint-placeholder-val="{{ false }}">
+<div style="{{doneStyle}}">
+<b style="font-size: 17px">{{doneTitle}}</b>
+<span style="font-size: 14px">{{doneBody}}</span>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isToday}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #E1E6ED; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center">
+<img src="/_blob/2f59a4e50c083e3ebe98699485337e03" alt="" style="width: 44px; height: 44px">
+<span style="display: flex; flex-direction: column"><b style="font-size: 17px">ट्रक · सिंह रोडवेज, रीवा</b><span style="font-size: 14px; color: #56657A">सुबह 9 बजे तक पहुँचें · दिन 12 / 90</span></span>
+</div>
+<div style="{{statusStyle}}">
+<span style="font-size: 13px; font-weight: 700">{{statusLabel}}</span>
+<span style="font-size: 22px; font-weight: 700">{{statusText}}</span>
+</div>
+<button type="button" onClick="{{toggleCheck}}" style="{{checkStyle}}"><img src="/_blob/2a1dab2d1a9f4e622758a3d3c7a96367" alt="" style="width: 30px; height: 30px">{{checkText}}</button>
+<button type="button" style="font-family: inherit; font-size: 16px; font-weight: 700; min-height: 48px; border: 1.5px solid #16834A; border-radius: 12px; background: #FFFFFF; color: #16834A; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><img src="/_blob/7fc7d277993456cda171caf54d76db48" alt="" style="width: 24px; height: 24px">मालिक को कॉल करें (नंबर छुपा)</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isEarn}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #1D5FD8; color: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #DCE8FF">इस महीने · 22 दिन काम</span>
+<span style="font-size: 32px; font-weight: 700">₹13,200</span>
+<span style="font-size: 14px; color: #DCE8FF">₹18,000/महीना ÷ 30 × 22 दिन</span>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E1E6ED; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<span style="display: flex; justify-content: space-between"><span>अगला भुगतान</span><b>[तारीख़]</b></span>
+<span style="display: flex; justify-content: space-between"><span>कौन देगा</span><b>VahanAdda</b></span>
+<span style="display: flex; justify-content: space-between"><span>आपसे शुल्क</span><b style="color: #16834A">₹0 · हमेशा मुफ़्त</b></span>
+</div>
+<span style="font-size: 13px; color: #56657A">हर ड्यूटी का दिन आपके काम का अनुभव में जुड़ता है। आगे लोन और बीमा में काम आएगा (आपकी मर्ज़ी से)।</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isProfile}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<article style="background: #FFFFFF; border: 1px solid #E1E6ED; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 12px; align-items: center">
+<span style="width: 56px; height: 56px; border-radius: 50%; background: #EAF2FF; color: #1D5FD8; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center">रस</span>
+<span style="flex: 1; display: flex; flex-direction: column">
+<span style="display: flex; align-items: center; gap: 6px"><b style="font-size: 19px">रमेश सिंह</b><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="ID जाँचा गया"><circle cx="12" cy="12" r="11" fill="#1D5FD8"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span style="font-size: 14px; color: #56657A">रीवा · 8 साल अनुभव · ★ 4.7</span>
+</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; background: #F3F5F8; border-radius: 10px; padding: 8px 10px">
+<img src="/_blob/2f59a4e50c083e3ebe98699485337e03" alt="" style="width: 30px; height: 30px"><img src="/_blob/d278b9f67dda8f9ad50ed2ef22e0726c" alt="" style="width: 30px; height: 30px">
+<span style="flex: 1; font-size: 14px; font-weight: 600">ट्रक, ट्रेलर · 18 चक्के तक</span>
+<b style="font-size: 13px; color: #1D5FD8">HMV</b>
+</div>
+</article>
+<div style="background: #FFFFFF; border: 1px solid #E1E6ED; border-radius: 14px; padding: 4px 14px">
+<sc-for list="{{facts}}" as="f" hint-placeholder-count="6">
+<div style="display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #EEF1F5; font-size: 15px"><span style="color: #56657A">{{f.k}}</span><b style="text-align: right">{{f.v}}</b></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</main>
+
+<nav aria-label="मुख्य" style="background: #FFFFFF; border-top: 1px solid #E1E6ED; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 4px 10px">
+<sc-for list="{{tabs}}" as="b" hint-placeholder-count="4"><button type="button" onClick="{{b.go}}" style="{{b.style}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg>{{b.label}}</button></sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'home', offer: 'new', ask: 20000, checked: 'out' }; }
+  renderVals() {
+    var self = this, s = this.state;
+    var set = function (o) { return function () { self.setState(o); }; };
+    var rupees = function (n) { return '₹' + Math.round(n).toLocaleString('en-IN'); };
+    var c = s.checked;
+    var big = 'font-family: inherit; font-size: 20px; font-weight: 700; min-height: 64px; border: none; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; ';
+    var DONE = {
+      accepted: ['ड्यूटी पक्की!', 'शुरू की तारीख़ पर पहुँचें। अब मालिक आपकी प्रोफ़ाइल देख सकते हैं।', 'background: #E6F4EC; color: #0F5C33; border: 1px solid #A7D7B9;'],
+      countered: ['आपकी राशि भेज दी गई', 'मालिक के जवाब पर हम आपको बताएँगे।', 'background: #EAF2FF; color: #1747A6; border: 1px solid #B9D0F5;'],
+      declined: ['ठीक है', 'आपके लायक अगली ड्यूटी हम भेजेंगे।', 'background: #F3F5F8; color: #3A4A6B; border: 1px solid #E1E6ED;']
+    };
+    var d = DONE[s.offer] || DONE.accepted;
+    var titles = { home: 'VahanAdda', today: 'आज की ड्यूटी', earn: 'कमाई', profile: 'मेरी प्रोफ़ाइल' };
+    var tabBase = 'font-family: inherit; border: none; background: transparent; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 600; cursor: pointer; color: ';
+    var tab = function (k, label, icon) { return { label: label, icon: icon, go: set({ tab: k }), style: tabBase + (s.tab === k ? '#1D5FD8;' : '#56657A;') }; };
+    return {
+      title: titles[s.tab],
+      isHome: s.tab === 'home', isToday: s.tab === 'today', isEarn: s.tab === 'earn', isProfile: s.tab === 'profile',
+      timer: s.offer === 'new' ? '0:48' : '',
+      offerNew: s.offer === 'new', offerCounter: s.offer === 'counter', offerDone: !!DONE[s.offer],
+      accept: set({ offer: 'accepted' }), startCounter: set({ offer: 'counter' }), sendCounter: set({ offer: 'countered' }), decline: set({ offer: 'declined' }),
+      askShown: rupees(s.ask) + '/महीना', lessAsk: set({ ask: Math.max(3000, s.ask - 500) }), moreAsk: set({ ask: s.ask + 500 }),
+      doneTitle: d[0], doneBody: d[1], doneStyle: 'border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; ' + d[2],
+      statusLabel: c === 'in' ? 'ड्यूटी पर' : c === 'done' ? 'ड्यूटी पूरी' : 'अभी चेक-इन नहीं',
+      statusText: c === 'in' ? 'सुबह 9:12 से (GPS)' : c === 'done' ? '9:12 – शाम 6:40' : 'गाड़ी पर पहुँचकर चेक-इन दबाएँ',
+      statusStyle: 'border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; ' + (c === 'in' ? 'background: #E6F4EC; color: #0F5C33;' : c === 'done' ? 'background: #EAF2FF; color: #1747A6;' : 'background: #FFEDD5; color: #9A3412;'),
+      checkText: c === 'in' ? 'चेक-आउट' : c === 'done' ? 'कल मिलते हैं' : 'चेक-इन',
+      checkStyle: big + (c === 'in' ? 'background: #0B1B4D; color: #FFFFFF;' : c === 'done' ? 'background: #E1E6ED; color: #3A4A6B;' : 'background: #F97316; color: #0B1B4D;'),
+      toggleCheck: function () { self.setState({ checked: c === 'out' ? 'in' : c === 'in' ? 'done' : 'out' }); },
+      facts: [
+        { k: 'लाइसेंस', v: 'भारी गाड़ी (HMV) · XXXX 2345' },
+        { k: 'महीने में कम से कम बचत', v: '₹15,000 · बात हो सकती है' },
+        { k: 'पैसा कैसे', v: 'पगार (महीना), रोज़ का भत्ता' },
+        { k: 'काम का प्रकार', v: 'पक्की नौकरी' },
+        { k: 'कहाँ तक', v: 'राज्य में' },
+        { k: 'भाषा', v: 'हिंदी, बघेली' },
+        { k: 'कब से', v: 'तुरंत' }
+      ],
+      tabs: [
+        tab('home', 'होम', 'M3 11l9-7 9 7v9h-6v-6H9v6H3z'),
+        tab('today', 'आज', 'M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z'),
+        tab('earn', 'कमाई', 'M4 7h16v12H4zM4 11h16M16 15h2'),
+        tab('profile', 'प्रोफ़ाइल', 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

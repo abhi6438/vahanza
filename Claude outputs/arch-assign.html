@@ -1,0 +1,25 @@
+<section id="arch-assign">
+<p class="eyebrow">Tech architecture · Algorithm</p>
+<h2>How the app picks a driver</h2>
+<div class="grid2">
+<div class="card">
+<h3>Four steps</h3>
+<p class="txt"><b>1. Filter:</b> free on those dates, licence fits the vehicle, verified, not blocked by this client, within 10 km, asking pay up to 10% over the offer</p>
+<p class="txt"><b>2. Score</b> each driver from 0 to 100</p>
+<p class="txt"><b>3. Offer</b> to the top 3 in turn, 60 seconds each, by push and SMS</p>
+<p class="txt"><b>4. Assign:</b> masked call line opens, both sides notified</p>
+<p class="txt">Nobody accepts: widen to 25 km, then 50 km, then the ops queue</p>
+</div>
+<div class="card hlc">
+<h3>Score (0–100)</h3>
+<p class="txt">30 × nearness to pickup</p>
+<p class="txt">25 × reliability: on-time duties, last 90 days</p>
+<p class="txt">20 × rating</p>
+<p class="txt">15 × experience on this vehicle type</p>
+<p class="txt">10 × fairness: days since last duty</p>
+<p class="txt">Starting weights; admin can tune them</p>
+</div>
+</div>
+<div class="footer"><p class="ftl">VahanAdda · Business model</p><div class="pg"></div></div>
+<aside>The same algorithm assigns the first driver on a company contract and every replacement, with the client’s blocked drivers left out.</aside>
+</section>

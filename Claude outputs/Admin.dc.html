@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VahanAdda admin and ops panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1D5FD8}a:hover{color:#1747A6}
+</style>
+</helmet>
+<div style="font-family: 'Mukta', system-ui, sans-serif; color: #0B1B4D; background: #F3F5F8; min-height: 900px; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<aside style="flex: 1 1 220px; max-width: 100%; background: #0B1B4D; color: #FFFFFF; padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 22px; font-weight: 700; padding: 0 10px 14px">Vahan<span style="color: #FB923C">Adda</span> <span style="font-size: 13px; font-weight: 500; color: #C9D6EC">Ops</span></span>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="8">
+<a href="#" style="{{n.style}}"><span>{{n.label}}</span><sc-if value="{{n.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; background: #F97316; color: #0B1B4D; padding: 1px 8px; border-radius: 999px">{{n.badge}}</span></sc-if></a>
+</sc-for>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">Bookings</h1>
+<p style="margin: 2px 0 0; font-size: 15px; color: #3A4A6B">Sample data · companies on monthly contracts, owners on pay per use</p>
+</div>
+<button type="button" style="font-family: inherit; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 18px; border: none; border-radius: 10px; background: #F97316; color: #0B1B4D; cursor: pointer">New contract</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #DDE3EC; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; color: #3A4A6B">{{t.label}}</span>
+<span style="font-size: 28px; font-weight: 700; color: {{t.color}}">{{t.n}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #DDE3EC; border-radius: 14px; overflow-x: auto">
+<table style="width: 100%; min-width: 820px; border-collapse: collapse; font-size: 15px">
+<thead><tr style="background: #F7F9FC; text-align: left; color: #3A4A6B">
+<th style="padding: 12px 14px; font-weight: 600">ID</th><th style="padding: 12px 14px; font-weight: 600">Customer</th><th style="padding: 12px 14px; font-weight: 600">Model</th><th style="padding: 12px 14px; font-weight: 600">Vehicle</th><th style="padding: 12px 14px; font-weight: 600">Duration</th><th style="padding: 12px 14px; font-weight: 600">Pay</th><th style="padding: 12px 14px; font-weight: 600">Status</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<tr style="border-top: 1px solid #EEF1F5">
+<td style="padding: 12px 14px; font-weight: 600">{{r.id}}</td><td style="padding: 12px 14px">{{r.customer}}</td><td style="padding: 12px 14px">{{r.model}}</td><td style="padding: 12px 14px">{{r.vehicle}}</td><td style="padding: 12px 14px">{{r.duration}}</td><td style="padding: 12px 14px">{{r.pay}}</td>
+<td style="padding: 12px 14px"><span style="{{r.statusStyle}}">{{r.status}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 2 1 420px; min-width: 0; background: #FFFFFF; border: 1.5px solid #F97316; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Ops queue · B-1042</h2>
+<span style="font-size: 14px; color: #9A3412; font-weight: 600">{{queueNote}}</span>
+</div>
+<p style="margin: 0; font-size: 15px; color: #3A4A6B">JCB, 3 months, Rewa. Ranked by the assignment score: 30 nearness · 25 reliability · 20 rating · 15 vehicle experience · 10 fairness.</p>
+<sc-for list="{{cands}}" as="c" hint-placeholder-count="3">
+<div style="border: 1px solid #DDE3EC; border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span style="width: 52px; height: 52px; border-radius: 12px; background: #0B1B4D; color: #FFFFFF; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{c.score}}</span>
+<span style="flex: 1 1 200px; display: flex; flex-direction: column">
+<span style="font-size: 17px; font-weight: 700">{{c.name}}</span>
+<span style="font-size: 13px; color: #3A4A6B">{{c.facts}}</span>
+</span>
+<button type="button" onClick="{{c.assign}}" style="{{c.btnStyle}}">{{c.btn}}</button>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3EC; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Settings</h2>
+<span style="display: flex; justify-content: space-between; gap: 8px"><span>Pay-per-use fee</span><b>[to be decided]</b></span>
+<span style="display: flex; justify-content: space-between; gap: 8px"><span>Search radius</span><b>10 → 25 → 50 km</b></span>
+<span style="display: flex; justify-content: space-between; gap: 8px"><span>Offer window</span><b>60 s, top 3</b></span>
+<span style="display: flex; justify-content: space-between; gap: 8px"><span>Counter-offers</span><b>1 per booking</b></span>
+<span style="display: flex; justify-content: space-between; gap: 8px"><span>Driver payout</span><b>[payout date]</b></span>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: null }; }
+  renderVals() {
+    var self = this, s = this.state;
+    var pill = function (bg, fg) { return 'display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: ' + bg + '; color: ' + fg + ';'; };
+    var ST = { 'On duty': pill('#E6F4EC', '#0F5C33'), 'Needs ops': pill('#FFEDD5', '#9A3412'), 'Assigning': pill('#EAF2FF', '#1747A6'), 'Assigned': pill('#E8E6FB', '#3C3489') };
+    var R = [
+      ['B-1041', 'Company · [Client A]', 'Monthly contract × 2', 'Truck', '12 months', '₹[contract fee]', 'On duty'],
+      ['B-1042', 'Owner · Rewa', 'Pay per use', 'JCB', '3 months', '₹22,000 / month', s.picked ? 'Assigned' : 'Needs ops'],
+      ['B-1043', 'Owner · Satna', 'Pay per use', 'Car', '10 days', '₹700 / day', 'Assigning'],
+      ['B-1044', 'Owner · Rewa', 'Pay per use', 'Truck', '6 months', '₹18,000 / month', 'Assigned'],
+      ['B-1045', 'Company · [Client B]', 'Monthly contract × 5', 'Bus', '24 months', '₹[contract fee]', 'Assigning']
+    ];
+    var count = function (st) { return R.filter(function (r) { return r[6] === st; }).length; };
+    var C = [
+      { id: 'sp', name: 'Suresh P.', km: 12, rel: 0.96, rating: 4.8, exp: 0.8, fair: 0.5, ask: '₹21,000' },
+      { id: 'vs', name: 'Vikram S.', km: 18, rel: 0.9, rating: 4.5, exp: 1.0, fair: 0.9, ask: '₹22,000' },
+      { id: 'am', name: 'Ajay M.', km: 8, rel: 0.7, rating: 4.2, exp: 0.4, fair: 0.2, ask: '₹20,000' }
+    ];
+    var radius = 25;
+    var scored = C.map(function (c) {
+      var sc = 30 * (1 - c.km / radius) + 25 * c.rel + 20 * (c.rating / 5) + 15 * c.exp + 10 * c.fair;
+      return Object.assign({}, c, { score: Math.round(sc) });
+    }).sort(function (a, b) { return b.score - a.score; });
+    var navBase = 'display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 10px; text-decoration: none; font-size: 16px; font-weight: 600; ';
+    var NAV = [['Bookings', null, true], ['Ops queue', s.picked ? null : '1'], ['Contracts'], ['Billing'], ['Payouts'], ['Verification', '3'], ['Partner drivers'], ['Settings']];
+    return {
+      nav: NAV.map(function (n) { return { label: n[0], badge: n[1] || '', style: navBase + (n[2] ? 'background: #1D5FD8; color: #FFFFFF;' : 'color: #C9D6EC;') }; }),
+      tiles: [
+        { label: 'On duty', n: count('On duty'), color: '#0F5C33' },
+        { label: 'Assigned', n: count('Assigned'), color: '#3C3489' },
+        { label: 'Assigning', n: count('Assigning'), color: '#1747A6' },
+        { label: 'Needs ops', n: count('Needs ops'), color: '#9A3412' }
+      ],
+      rows: R.map(function (r) { return { id: r[0], customer: r[1], model: r[2], vehicle: r[3], duration: r[4], pay: r[5], status: r[6], statusStyle: ST[r[6]] }; }),
+      queueNote: s.picked ? 'Assigned · owner and driver notified' : 'No driver accepted within 25 km',
+      cands: scored.map(function (c) {
+        var mine = s.picked === c.id;
+        return {
+          name: c.name, score: c.score,
+          facts: c.km + ' km · reliability ' + Math.round(c.rel * 100) + '% · ★ ' + c.rating + ' · JCB experience ' + Math.round(c.exp * 100) + '% · asks ' + c.ask,
+          btn: mine ? 'Assigned' : 'Assign',
+          btnStyle: 'font-family: inherit; font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 18px; border-radius: 10px; cursor: pointer; ' + (mine ? 'background: #E6F4EC; color: #0F5C33; border: 1.5px solid #A7D7B9;' : s.picked ? 'background: #FFFFFF; color: #56657A; border: 1.5px solid #DDE3EC;' : 'background: #1D5FD8; color: #FFFFFF; border: 1.5px solid #1D5FD8;'),
+          assign: function () { self.setState({ picked: mine ? null : c.id }); }
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

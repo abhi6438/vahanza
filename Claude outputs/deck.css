@@ -1,0 +1,60 @@
+body { font-family: 'Inter', Arial, sans-serif; color: #0B1B4D; }
+section { background: #F6F8FC; color: #0B1B4D; padding: 128px 128px 160px; box-sizing: border-box; display: flex; flex-direction: column; counter-increment: page; font-family: 'Inter', Arial, sans-serif; }
+section.alt { background: #EAF0FA; }
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; margin: 0; color: #0B1B4D; }
+h2 { font-size: 72px; font-weight: 700; line-height: 1.05; margin-bottom: 56px; }
+h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
+p { margin: 0; font-size: 32px; line-height: 1.35; color: #3A4A6B; }
+.eyebrow { font-size: 24px; font-weight: 600; color: #C2410C; letter-spacing: 2px; margin-bottom: 20px; }
+.note { font-size: 24px; color: #3A4A6B; margin-top: 40px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.card { background: #FDFEFF; border: 2px solid #D5DFEF; border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; }
+.alt .card { background: #FDFEFF; }
+.card .num { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 44px; font-weight: 700; color: #1D5FD8; line-height: 1; }
+.card .txt { font-size: 24px; line-height: 1.4; color: #3A4A6B; }
+.card .stage { font-size: 24px; font-weight: 600; color: #C2410C; }
+.card x-icon { width: 56px; height: 56px; color: #1D5FD8; }
+ul.list { margin: 0; padding-left: 44px; font-size: 32px; line-height: 1.35; color: #3A4A6B; }
+ul.list li { margin-bottom: 18px; }
+ul.list-sm { margin: 0; padding-left: 32px; font-size: 24px; line-height: 1.4; color: #3A4A6B; }
+ul.list-sm li { margin-bottom: 10px; }
+table.tbl { width: 100%; font-size: 32px; color: #0B1B4D; font-family: 'Inter', Arial, sans-serif; }
+table.tbl.sm { font-size: 24px; }
+table.tbl tr.head { background: #0B1B4D; }
+table.tbl th { color: #F6F8FC; padding: 16px 24px; text-align: left; }
+table.tbl td { padding: 16px 24px; }
+.footer { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; align-items: center; }
+.footer .ftl { font-size: 24px; color: #56657A; }
+.footer .pg { font-size: 24px; color: #56657A; }
+.footer .pg::after { content: counter(page); }
+section.dark { background: #0B1B4D; color: #F6F8FC; justify-content: center; padding: 128px; }
+.dark h1 { color: #F6F8FC; font-size: 120px; font-weight: 700; line-height: 1; margin-bottom: 32px; }
+.dark h2 { color: #F6F8FC; }
+.dark .eyebrow { color: #FDBA74; }
+.dark .tag { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 44px; color: #FDBA74; margin-bottom: 48px; }
+.dark .meta { font-size: 32px; color: #C9D6EC; }
+section.blue { background: #1D5FD8; justify-content: center; }
+.blue h2 { color: #F6F8FC; }
+.blue .eyebrow { color: #FFE3C7; }
+.pills { display: flex; flex-wrap: wrap; gap: 24px; }
+.pills .pill { font-size: 32px; font-weight: 600; color: #0B1B4D; background: #FDBA74; padding: 16px 36px; border-radius: 48px; }
+.flow { display: flex; align-items: center; gap: 16px; }
+.node { background: #FDFEFF; border: 2px solid #D5DFEF; border-radius: 24px; padding: 32px; width: 440px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
+.node.hl { background: #1D5FD8; border-color: #1D5FD8; }
+.node .nt { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 44px; font-weight: 700; color: #0B1B4D; }
+.node .nd { font-size: 24px; line-height: 1.4; color: #3A4A6B; }
+.node.hl .nt { color: #F6F8FC; }
+.node.hl .nd { color: #DCE8FF; }
+.conn { width: 96px; height: 2px; color: #1D5FD8; border-width: 4px; }
+.formula { margin-top: 56px; background: #EAF0FA; border-radius: 24px; padding: 40px; }
+.formula .ftxt { font-size: 32px; color: #0B1B4D; }
+.card.hlc { background: #0B1B4D; border-color: #0B1B4D; }
+.card.hlc .num { color: #FDBA74; }
+.card.hlc h3 { color: #F6F8FC; }
+.card.hlc .txt { color: #C9D6EC; }
+.stack { display: flex; flex-direction: column; gap: 24px; }
+.card.tight { padding: 24px 32px; gap: 8px; }
+.card.exc { background: #FFF4EA; border-color: #F97316; }
+.card.exc .num { color: #C2410C; }

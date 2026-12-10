@@ -1,0 +1,23 @@
+<section id="arch-flow" class="alt">
+<p class="eyebrow">Tech architecture · Business logic</p>
+<h2>Every booking follows one path</h2>
+<div class="stack">
+<div class="grid4">
+<div class="card tight"><p class="num">1</p><h3>Requested</h3></div>
+<div class="card tight"><p class="num">2</p><h3>Pay agreed</h3></div>
+<div class="card tight"><p class="num">3</p><h3>Assigning</h3></div>
+<div class="card tight"><p class="num">4</p><h3>Assigned</h3></div>
+</div>
+<div class="grid3">
+<div class="card tight"><p class="num">5</p><h3>On duty</h3></div>
+<div class="card tight"><p class="num">6</p><h3>Completed and rated</h3></div>
+<div class="card tight"><p class="num">7</p><h3>Invoiced and paid</h3></div>
+</div>
+<div class="grid2">
+<div class="card tight exc"><p class="num">At 3</p><h3>No driver accepts</h3><p class="txt">Radius widens, then the ops team assigns</p></div>
+<div class="card tight exc"><p class="num">At 5</p><h3>Problem or no-show</h3><p class="txt">Replacement, back to step 3, at no extra cost</p></div>
+</div>
+</div>
+<div class="footer"><p class="ftl">VahanAdda · Business model</p><div class="pg"></div></div>
+<aside>The API only allows these state changes. Companies skip step 2 because their fee is in the contract.</aside>
+</section>
