@@ -77,7 +77,7 @@ export default function Faqs() {
 
       <section className="page-x pt-6 pb-10 md:pt-12 md:pb-[72px]">
         <div className="wrap flex flex-col gap-6 md:flex-row md:items-start md:gap-14">
-          <nav aria-label="FAQ topics" className="flex flex-col gap-3 md:sticky md:top-6 md:w-[260px] md:shrink-0">
+          <nav aria-label="FAQ topics" className="flex flex-col gap-3 md:sticky md:top-24 md:w-[260px] md:shrink-0">
             <p className="hidden text-[12px] font-semibold tracking-[1.2px] text-muted md:block">TOPICS</p>
             <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-2 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
               {CHIPS.map(([id, label, count]) => {

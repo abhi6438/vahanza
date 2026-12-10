@@ -159,7 +159,7 @@ export default function Header() {
   const activeMenu = (m) => (m === 'services' && loc.pathname.startsWith('/services')) || (m === 'cities' && loc.pathname.startsWith('/cities'))
 
   return (
-    <header className="relative z-20 border-b border-line bg-white page-x">
+    <header className="sticky top-0 z-40 border-b border-line bg-white page-x">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
       <div className="wrap flex h-16 items-center justify-between gap-4 lg:h-[72px]">
         <Link to="/" aria-label="Vahanza home"><img src={logo} alt="Vahanza" width="179" height="40" className="h-9 w-auto lg:h-10" /></Link>

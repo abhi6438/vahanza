@@ -55,7 +55,7 @@ export default function Legal({ page }) {
       </PageHero>
       <section className="page-x pt-7 pb-12 md:pt-14 md:pb-24">
         <div className="wrap flex flex-col gap-5 md:flex-row md:items-start md:gap-16">
-          <nav aria-label="On this page" className="flex flex-col gap-0.5 md:sticky md:top-6 md:w-[280px] md:shrink-0">
+          <nav aria-label="On this page" className="flex flex-col gap-0.5 md:sticky md:top-24 md:w-[280px] md:shrink-0">
             <p className="mb-2 hidden text-[12px] font-semibold tracking-[1.2px] text-muted md:block">ON THIS PAGE</p>
             <div className="hidden flex-col md:flex">
               {secs.map(([t], k) => <a key={t} href={`#s${k + 1}`} className="py-1.5 text-[14px] text-muted hover:text-ink">{k + 1}. {t}</a>)}
