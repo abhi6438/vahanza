@@ -1,0 +1,25 @@
+{
+  "name": "vahanza-web",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "prestart": "node -e \"require('fs').existsSync('node_modules/.bin/vite')||require('child_process').execSync('npm install',{stdio:'inherit'})\"",
+    "start": "vite --open",
+    "predev": "node -e \"require('fs').existsSync('node_modules/.bin/vite')||require('child_process').execSync('npm install',{stdio:'inherit'})\"",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --open"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
+}

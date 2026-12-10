@@ -1,39 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": [
-    "bom1"
-  ],
-  "installCommand": "cd web && npm ci",
-  "buildCommand": "cd web && npm run build",
-  "outputDirectory": "web/dist",
-  "functions": {
-    "api/index.py": {
-      "maxDuration": 30,
-      "includeFiles": "{shared,brands}/**"
-    }
-  },
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/app.webmanifest",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/(j|r|q)/(.*)",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/((?!assets/|icons/|manifest.webmanifest|sw.js|workbox-).*)",
-      "destination": "/index.html"
-    }
-  ],
-  "crons": [
-    {
-      "path": "/api/v1/cron/daily",
-      "schedule": "30 3 * * *"
-    }
+    { "source": "/((?!assets/|favicon.svg).*)", "destination": "/index.html" }
   ]
 }

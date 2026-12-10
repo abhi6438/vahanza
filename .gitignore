@@ -18,3 +18,8 @@ google-services.json
 # Android test builds and files to remove
 *.apk
 _to_delete/
+
+# old app, kept for reference
+_old/web/android/
+_old/web/dist/
+_old/.venv/
