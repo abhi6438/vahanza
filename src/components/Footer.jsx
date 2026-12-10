@@ -31,9 +31,9 @@ export default function Footer() {
         <div className="flex flex-col gap-4 border-t border-[#3a3a3a] pt-6 md:flex-row md:items-center md:justify-between">
           <div className="-ml-3 flex gap-1">
             {SOCIAL.map(([n, p]) => (
-              <a key={n} href="#" aria-label={`Vahanza on ${n}`} className="flex size-11 items-center justify-center">
+              <span key={n} role="img" aria-label={`Vahanza on ${n}, coming soon`} title={`${n}: coming soon`} className="flex size-11 items-center justify-center opacity-70">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p}</svg>
-              </a>
+              </span>
             ))}
           </div>
           <p className="text-[14px] text-inv-muted">© {new Date().getFullYear()} Vahanza. All rights reserved.</p>

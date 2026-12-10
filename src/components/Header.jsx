@@ -17,7 +17,7 @@ const PersonIcon = () => (
 
 function ServicesPanel({ onPick }) {
   return (
-    <div role="menu" className="absolute top-[calc(100%+18px)] right-[-280px] z-30 flex w-[640px] flex-col gap-3 rounded-[20px] border border-line bg-white p-5">
+    <div className="absolute top-full right-[-280px] z-30 pt-2"><div role="menu" className="flex w-[640px] flex-col gap-3 rounded-[20px] border border-line bg-white p-5">
       <div className="flex gap-4">
         {SERVICES_MENU.map((g, i) => (
           <div key={g.id} className={`flex min-w-0 flex-1 flex-col gap-1.5 ${i ? 'border-l border-line pl-4' : ''}`}>
@@ -35,7 +35,7 @@ function ServicesPanel({ onPick }) {
         ))}
       </div>
       <Link to="/services" onClick={onPick} className="flex items-center justify-between rounded-xl bg-soft px-3.5 py-3 text-[14px] font-semibold">See all services<Arrow /></Link>
-    </div>
+    </div></div>
   )
 }
 
@@ -52,12 +52,12 @@ const GroupLabel = ({ children }) => <p className="px-3 text-[11px] font-semibol
 
 function CitiesPanel({ onPick }) {
   return (
-    <div role="menu" className="absolute top-[calc(100%+18px)] right-[-140px] z-30 flex w-[440px] flex-col gap-3.5 rounded-[20px] border border-line bg-white p-5">
+    <div className="absolute top-full right-[-140px] z-30 pt-2"><div role="menu" className="flex w-[440px] flex-col gap-3.5 rounded-[20px] border border-line bg-white p-5">
       <div><GroupLabel>LIVE FIRST</GroupLabel><CityRow c="Rewa" kind="live" onPick={onPick} /></div>
       <div><GroupLabel>LAUNCHING NEXT</GroupLabel><div className="grid grid-cols-2">{LAUNCH_CITIES.slice(1).map((c) => <CityRow key={c} c={c} kind="next" onPick={onPick} />)}</div></div>
       <div><GroupLabel>PLANNED</GroupLabel><div className="grid grid-cols-2">{PLANNED_CITIES.map((c) => <CityRow key={c} c={c} kind="plan" onPick={onPick} />)}</div></div>
       <Link to="/contact" onClick={onPick} className="flex items-center justify-between rounded-xl bg-soft px-3.5 py-3 text-[14px] font-semibold">Don&apos;t see your city? Request your city<Arrow /></Link>
-    </div>
+    </div></div>
   )
 }
 
@@ -110,6 +110,10 @@ export default function Header() {
   const [mobile, setMobile] = useState(false)
   const loc = useLocation()
   const navRef = useRef(null)
+  const timer = useRef(null)
+  const openMenu = (m) => { clearTimeout(timer.current); setMenu(m) }
+  const closeSoon = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setMenu(null), 250) }
+  useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => { setMenu(null); setMobile(false) }, [loc.pathname, loc.hash])
   useEffect(() => {
     const close = (e) => { if (navRef.current && !navRef.current.contains(e.target)) setMenu(null) }
@@ -122,10 +126,10 @@ export default function Header() {
     <header className="relative z-20 border-b border-line bg-white page-x">
       <div className="wrap flex h-16 items-center justify-between gap-4 lg:h-[72px]">
         <Link to="/" aria-label="Vahanza home"><img src={logo} alt="Vahanza" className="h-9 lg:h-10" /></Link>
-        <nav ref={navRef} aria-label="Main" className="hidden items-center gap-10 text-[16px] font-medium lg:flex" onMouseLeave={() => setMenu(null)}>
+        <nav ref={navRef} aria-label="Main" className="hidden items-center gap-10 text-[16px] font-medium lg:flex self-stretch" onMouseLeave={closeSoon} onMouseEnter={() => clearTimeout(timer.current)}>
           {NAV.map((n) => n.menu ? (
-            <div key={n.label} className="relative">
-              <button onClick={() => setMenu(menu === n.menu ? null : n.menu)} onMouseEnter={() => setMenu(n.menu)} aria-expanded={menu === n.menu}
+            <div key={n.label} className="relative flex h-full items-center">
+              <button onClick={() => setMenu(menu === n.menu ? null : n.menu)} onMouseEnter={() => openMenu(n.menu)} aria-expanded={menu === n.menu}
                 className={`flex items-center gap-1 ${menu === n.menu || activeMenu(n.menu) ? 'text-brand' : ''}`}>
                 {n.label}<Chevron up={menu === n.menu} />
               </button>

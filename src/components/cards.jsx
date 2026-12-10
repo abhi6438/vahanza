@@ -82,3 +82,29 @@ export const ManagerCard = () => (
     <p className="text-[11px] text-muted">Usually replies within 10 minutes.</p>
   </Card>
 )
+
+export const PayCard = () => (
+  <Card>
+    <div className="flex items-center justify-between"><p className="font-semibold">December · Fleet 03</p><Tag>Paid</Tag></div>
+    <div><Row k="Invoice" v="Paid to Vahanza" /><Row k="Driver pay" v={<span className="text-success">Paid on time</span>} /><Row k="Receipt" v="Sent by email" last /></div>
+    <p className="text-[12px] text-muted">One bill. No cash with drivers.</p>
+  </Card>
+)
+
+export const FreeRequestCard = () => (
+  <Card>
+    <div className="flex items-center justify-between"><p className="font-semibold">Your request</p><Tag>Sent</Tag></div>
+    <div><Row k="Vehicle" v="Personal car" /><Row k="City" v="Rewa" /><Row k="Payment now" v={<span className="text-success">None</span>} /><Row k="Account needed" v={<span className="text-success">No</span>} last /></div>
+    <p className="text-[12px] text-muted">You only decide after the call.</p>
+  </Card>
+)
+
+export const CityLeadCard = ({ city }) => (
+  <Card>
+    <div className="flex items-center gap-2.5"><Avatar initials="CL" bg="#EB473D" /><div className="flex-1"><p className="font-semibold">[NAME], City lead</p><p className="text-[12px] text-muted">Vahanza · {city}</p></div><Tag>Your contact</Tag></div>
+    <div className="flex flex-col gap-1.5 rounded-[10px] bg-soft p-2.5">
+      {['Takes your request call', 'Finds and checks your driver', 'Sends a replacement if needed'].map((t) => <p key={t} className="flex items-center gap-2"><Check color="#1E7B3A" size={16} />{t}</p>)}
+    </div>
+    <div className="flex gap-2"><span className="flex-1 rounded-full bg-brand py-2 text-center text-[12px] font-semibold text-white">Call</span><span className="flex-1 rounded-full border border-line py-2 text-center text-[12px] font-semibold">Message</span></div>
+  </Card>
+)

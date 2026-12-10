@@ -25,7 +25,8 @@ In VS Code you can also click ▶ next to `start` in the NPM Scripts panel inste
 | Small UI cards on the dark tiles | `src/components/cards.jsx` |
 | Phone mockups for "How it works" | `src/components/Phone.jsx` |
 | Header (Services and Cities menus, mobile menu) and footer | `src/components/Header.jsx`, `Footer.jsx` |
-| Pages | `src/pages/` |
+| Pages (one file each: Home, Why, Services, How, Faqs, City, Contact, Partner, Legal) | `src/pages/` |
+| Inner-page hero, sections, forms | `src/components/page.jsx` |
 
 ## Design rules
 
@@ -38,3 +39,7 @@ In VS Code you can also click ▶ next to `start` in the NPM Scripts panel inste
 ## Deploy
 
 Vercel builds it automatically on every push to `main` (`vercel.json` at the top level). Every page route is sent to `index.html`.
+
+## Forms
+
+The Contact and Partner forms check the fields but do not send anything yet (there is no backend). On submit they tell the visitor to call or WhatsApp. Every "Request a driver" button goes to the Contact form (`ASK` in `src/data/site.js`).

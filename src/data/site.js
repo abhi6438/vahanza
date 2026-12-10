@@ -2,6 +2,9 @@
 
 export const LAUNCH_CITIES = ['Rewa', 'Indore', 'Bhopal', 'Jabalpur', 'Gwalior']
 export const PLANNED_CITIES = ['Delhi NCR', 'Mumbai', 'Pune', 'Hyderabad', 'Bengaluru']
+/** Where every "Request a driver" button goes until online booking exists. */
+export const ASK = '/contact#message'
+
 export const citySlug = (c) => c.toLowerCase().replace(/[^a-z]+/g, '-')
 
 export const NAV = [
@@ -30,6 +33,10 @@ export const SERVICES_MENU = [
     ],
   },
 ]
+
+export const isPlanned = (c) => PLANNED_CITIES.includes(c)
+export const ALL_CITIES = [...LAUNCH_CITIES, ...PLANNED_CITIES]
+export const cityFromSlug = (s) => ALL_CITIES.find((c) => citySlug(c) === s)
 
 export const FOOTER_COLS = [
   { title: 'Services', links: [

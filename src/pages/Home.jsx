@@ -10,7 +10,7 @@ import driverVan from '../assets/driver-van.jpg'
 import { Arrow, Button, Check, H2, Overline, Pill, ProofTile, Red } from '../components/ui'
 import { ContactCard, TermsCard, ReplaceCard, VerifiedCard, TodayCard, AgreementCard, ManagerCard } from '../components/cards'
 import { StepTiles } from '../components/Phone'
-import { LAUNCH_CITIES, citySlug } from '../data/site'
+import { ASK, LAUNCH_CITIES, citySlug } from '../data/site'
 import Faq from '../components/Faq'
 
 /* 1 · Hero — the claim */
@@ -96,7 +96,7 @@ function Services() {
             <div className="flex flex-wrap gap-x-5 gap-y-2">{a.benefits.map((b) => <span key={b} className="inline-flex items-center gap-2 text-[14px]"><Check size={18} />{b}</span>)}</div>
           </div>
           <div className="flex flex-col items-start gap-3 md:items-center">
-            <Button to="/contact" size="md">{a.cta}</Button>
+            <Button to={ASK} size="md">{a.cta}</Button>
             {a.secondary && <Link to="/contact" className="text-[14px] font-semibold underline">{a.secondary}</Link>}
           </div>
         </div>
